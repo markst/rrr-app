@@ -1,0 +1,283 @@
+package app.ui
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.ProvideTextStyle
+import androidx.compose.material.Surface
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+import kotlin.time.Duration
+import kotlin.time.DurationUnit
+import kotlin.time.toDuration
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+
+import org.jetbrains.compose.ui.tooling.preview.Preview
+
+@Composable
+fun EpisodeModule(
+    state: EpisodeModuleState,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp)
+) {
+    CarouselFeedModule(
+        modifier = modifier,
+        contentPadding = contentPadding,
+        title = { Text(text = state.title) },
+        titleStyle = TextStyle.Default
+    ) {
+        state.items.forEach { episodeState ->
+            when (state.episodeItemType) {
+                EpisodeItemType.Standard -> StandardEpisodeItem(state = episodeState, onClick = episodeState.onClick)
+                EpisodeItemType.Rich -> RichEpisodeItem(state = episodeState, onClick = episodeState.onClick)
+            }
+        }
+    }
+}
+
+@Composable
+fun CarouselFeedModule(
+    title: @Composable RowScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    titleSpacing: Dp = 8.dp,
+    titleStyle: TextStyle,
+    scrollState: ScrollState = rememberScrollState(),
+    scrollEnabled: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
+    itemSpacing: Dp = 8.dp,
+    content: @Composable RowScope.() -> Unit
+) {
+    FeedModule(
+        modifier = modifier,
+        title = title,
+        titleSpacing = titleSpacing,
+        titleStyle = titleStyle,
+        contentPadding = contentPadding
+    ) { paddingValues ->
+        Carousel(
+            scrollState = scrollState,
+            scrollEnabled = scrollEnabled,
+            contentPadding = paddingValues,
+            itemSpacing = itemSpacing
+        ) { content() }
+    }
+}
+
+@Composable
+fun Carousel(
+    modifier: Modifier = Modifier,
+    scrollState: ScrollState = rememberScrollState(),
+    scrollEnabled: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
+    itemSpacing: Dp = 8.dp,
+    items: @Composable RowScope.() -> Unit
+) {
+    Box(
+        modifier = modifier
+            .semantics(mergeDescendants = true) {}
+            .horizontalScroll(state = scrollState, enabled = scrollEnabled)
+            .padding(contentPadding)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(itemSpacing),
+            content = items
+        )
+    }
+}
+
+@Composable
+fun FeedModule(
+    title: @Composable RowScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    titleSpacing: Dp = 8.dp,
+    titleStyle: TextStyle,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
+    content: @Composable (PaddingValues) -> Unit
+) {
+    Column(
+        modifier = modifier
+            .semantics(mergeDescendants = true) {}
+            .padding(contentPadding.vertical()),
+        verticalArrangement = Arrangement.spacedBy(titleSpacing),
+        horizontalAlignment = horizontalAlignment
+    ) {
+        val titleAlign = when (horizontalAlignment) {
+            Alignment.CenterHorizontally -> TextAlign.Center
+            Alignment.End -> TextAlign.End
+            else -> TextAlign.Start
+        }
+        ProvideTextStyle(titleStyle.copy(textAlign = titleAlign)) {
+            Row(
+                modifier = Modifier
+                    .semantics { heading() }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.Bottom
+            ) { title() }
+        }
+
+        content(contentPadding.horizontal())
+    }
+}
+
+@Composable
+private fun PaddingValues.horizontal(
+    layoutDirection: LayoutDirection = LocalLayoutDirection.current
+) = PaddingValues(
+    start = calculateStartPadding(layoutDirection),
+    end = calculateEndPadding(layoutDirection)
+)
+
+private fun PaddingValues.vertical() = PaddingValues(
+    top = calculateTopPadding(),
+    bottom = calculateBottomPadding()
+)
+
+// Define the EpisodeItemState data class
+data class EpisodeItemState(
+    val title: String,
+    val imageUri: String?,
+    val programTitle: String,
+    val duration: Flow<DurationState>,
+    val hasBeenPlayed: Flow<Boolean>,
+    val onClick: () -> Unit
+)
+
+// Define the DurationState sealed class
+sealed class DurationState {
+    data class Total(val duration: Duration) : DurationState()
+}
+
+enum class EpisodeItemType {
+    Standard, Rich
+}
+
+@Immutable
+data class EpisodeModuleState(
+    val identifier: String,
+    val title: String,
+    val episodeItemType: EpisodeItemType,
+    val items: List<EpisodeItemState>
+)
+
+@Composable
+fun StandardEpisodeItem(
+    state: EpisodeItemState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .width(175.dp)
+            .clickable { onClick() }
+            .padding(horizontal = 8.dp)
+    ) {
+
+        coil3.compose.AsyncImage(
+            model = state.imageUri,
+            contentDescription = null,
+        )
+
+        Text(
+            text = state.title,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+        Text(
+            text = state.programTitle,
+            fontSize = 12.sp,
+            color = Color.Gray,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+    }
+}
+
+
+@Composable
+fun RichEpisodeItem(
+    state: EpisodeItemState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .width(175.dp)
+            .clickable { onClick() }
+            .padding(horizontal = 8.dp)
+    ) {
+
+        coil3.compose.AsyncImage(
+            model = state.imageUri,
+            contentDescription = null,
+        )
+
+        Text(
+            text = state.title,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+        Text(
+            text = state.programTitle,
+            fontSize = 12.sp,
+            color = Color.Gray,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+    }
+}
+
+
+@Preview
+@Composable
+private fun EpisodeModulePreview() = MaterialTheme {
+    Surface {
+        EpisodeModule(
+            modifier = Modifier.padding(vertical = 16.dp),
+            state = EpisodeModuleState(
+                identifier = "episode-identifier",
+                title = "Episode Collection",
+                episodeItemType = EpisodeItemType.Standard,
+                items = List(10) {
+                    EpisodeItemState(
+                        title = "Episode Title that is really long and will get truncated at 3 lines, surely this time",
+                        imageUri = null,
+                        programTitle = "Program Title",
+                        duration = flowOf(DurationState.Total(65.toDuration(unit = DurationUnit.SECONDS))),
+                        hasBeenPlayed = flowOf(false),
+                        onClick = {}
+                    )
+                }
+            )
+        )
+    }
+}

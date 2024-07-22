@@ -1,0 +1,15 @@
+{
+  "originHash" : "3194bd09470523918f26fad26d2fe4a4386a4c3512506c7ac3090f6743b88a2f",
+  "pins" : [
+    {
+      "identity" : "radio-player",
+      "kind" : "remoteSourceControl",
+      "location" : "https://markturnip@bitbucket.org/markturnip/radio-player.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "e27c232c6d95b96034be041135436c812d557738"
+      }
+    }
+  ],
+  "version" : 3
+}
