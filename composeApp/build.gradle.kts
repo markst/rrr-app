@@ -1,16 +1,12 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
-    // alias(libs.plugins.jetbrainsKotlinAndroid)
-
-    id("com.google.dagger.hilt.android")
-
-    kotlin("jvm") version "1.9.24"
-    kotlin("plugin.serialization") version "1.9.24"
+    kotlin("plugin.serialization") version(libs.versions.kotlin.get())
 }
 
 kotlin {
@@ -21,14 +17,17 @@ kotlin {
             }
         }
     }
-    
+
+    val xcf = XCFramework()
     listOf(
         iosX64(),
         iosArm64(),
         iosSimulatorArm64()
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
+            binaryOption("bundleId", "com.example.app")
             baseName = "ComposeApp"
+            xcf.add(this)
             isStatic = true
         }
     }
@@ -38,11 +37,11 @@ kotlin {
             implementation(libs.compose.ui.tooling.preview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
-            // Required for androidContext
-            implementation(libs.koin.androidx.compose)
+            implementation(libs.koin.androidx.compose) // Required for androidContext
             implementation(libs.androidx.media3.common)
             implementation(libs.androidx.media3.exoplayer)
             implementation(libs.androidx.media3.exoplayer.hls)
+            // implementation(libs.jetbrains.kotlin.gradlePlugin)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -64,11 +63,13 @@ kotlin {
             implementation(libs.kmp.viewmodel.koin.compose)
             implementation(libs.koin.core)
 
+            implementation("dev.chrisbanes.haze:haze:0.9.0-alpha04")
+
             // TODO: Replace `navigation-compose` with `solivagant.navigation`?
             // implementation(libs.solivagant.navigation)
 
             implementation("org.jetbrains.androidx.navigation:navigation-compose:2.7.0-alpha03")
-            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1")
 
             implementation("io.coil-kt.coil3:coil-compose:3.0.0-alpha06")
             implementation("io.coil-kt.coil3:coil-network-ktor:3.0.0-alpha06")
@@ -110,9 +111,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-//    kotlinOptions {
-//        jvmTarget = "17"
-//    }
     dependencies {
         debugImplementation(libs.compose.ui.tooling)
     }

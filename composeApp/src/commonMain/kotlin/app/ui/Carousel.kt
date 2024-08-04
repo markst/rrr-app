@@ -1,6 +1,7 @@
 package app.ui
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -190,20 +191,28 @@ fun StandardEpisodeItem(
     Column(
         modifier = modifier
             .width(175.dp)
+            .height(220.dp) // Dynamic height?
             .clickable { onClick() }
             .padding(horizontal = 8.dp)
     ) {
-
-        coil3.compose.AsyncImage(
-            model = state.imageUri,
-            contentDescription = null,
-        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .aspectRatio(1f)
+                .background(Color.Red)
+        ) {
+            coil3.compose.AsyncImage(
+                model = state.imageUri,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
         Text(
             text = state.title,
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 4.dp)
         )
@@ -231,12 +240,6 @@ fun RichEpisodeItem(
             .clickable { onClick() }
             .padding(horizontal = 8.dp)
     ) {
-
-        coil3.compose.AsyncImage(
-            model = state.imageUri,
-            contentDescription = null,
-        )
-
         Text(
             text = state.title,
             fontWeight = FontWeight.Bold,

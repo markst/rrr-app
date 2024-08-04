@@ -27,8 +27,9 @@ class RadioPlayer : ViewModel(), KoinComponent {
     private fun subscribeToPlaybackState() {
         viewModelScope.launch {
             mediaPlayer.subscribeProgress { progress ->
-                progress.first
-                progress.second
+                val elapsed = progress.first
+                val duration = progress.second
+                println("elapsed: $elapsed - duration: $duration")
             }
 
             mediaPlayer.subscribeState { state ->

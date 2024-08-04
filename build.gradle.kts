@@ -6,6 +6,4 @@ plugins {
     alias(libs.plugins.jetbrainsCompose) apply false
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.compose.compiler) apply false
-    id("com.google.dagger.hilt.android") version "2.44" apply false
-//    alias(libs.plugins.jetbrainsKotlinAndroid) apply false
 }

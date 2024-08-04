@@ -3,12 +3,12 @@ package au.org.rrr.Player
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import app.player.PlatformMediaPlayer
-import app.player.PlaybackState
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import app.player.MediaPlayerItem
+import app.player.PlatformMediaPlayer
+import app.player.PlaybackState
 import app.player.Progress
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,18 +18,18 @@ private const val POLL_INTERVAL_MS = 1000L // 1 second
 class PlatformMediaPlayerImpl(context: Context) : PlatformMediaPlayer {
 
     private val exoPlayer: ExoPlayer = ExoPlayer.Builder(context).build()
-    private val _state = MutableStateFlow(PlaybackState.STOPPED)
-//    override val state: PlaybackState get() = _state.value
-
-//    private val _progress = MutableStateFlow<Progress>(0 to 0)
     private val coroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+
+    private val _state = MutableStateFlow(PlaybackState.STOPPED)
+    private val _progress = MutableStateFlow<Progress>(Progress(0.0, 0.0))
 
     private val handler = Handler(Looper.getMainLooper())
     private val updateProgressRunnable = object : Runnable {
         override fun run() {
             val currentPosition = exoPlayer.currentPosition
             val duration = exoPlayer.duration
-            // _progress.value = (0,0) //(currentPosition / 1000).toInt() to (duration / 1000).toInt()
+             _progress.value = Progress(currentPosition.toDouble() / 1000, duration.toDouble() / 1000)
+
             if (exoPlayer.isPlaying) {
                 handler.postDelayed(this, POLL_INTERVAL_MS)
             }
@@ -106,9 +106,9 @@ class PlatformMediaPlayerImpl(context: Context) : PlatformMediaPlayer {
 
     override fun subscribeProgress(callback: (Progress) -> Unit) {
         coroutineScope.launch {
-//            _progress.collect { progress ->
-//                callback(progress)
-//            }
+            _progress.collect { progress ->
+                callback(progress)
+            }
         }
     }
 }
