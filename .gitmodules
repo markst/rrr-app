@@ -1,0 +1,3 @@
+[submodule "modules/radioplayer"]
+	path = modules/radioplayer
+	url = https://github.com/markst/radioplayer-kt.git
