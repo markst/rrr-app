@@ -6,11 +6,8 @@ import androidx.compose.ui.window.ComposeUIViewController
 import platform.UIKit.UIViewController
 import kotlinx.cinterop.ExperimentalForeignApi
 
-
-import app.ui.ContentView
-
-//fun MainViewController() = ComposeUIViewController { App() }
-
+fun MainViewController() = ComposeUIViewController { App() }
+/*
 @OptIn(ExperimentalForeignApi::class)
 fun MainViewController(
     createUIViewController: () -> UIViewController
@@ -24,4 +21,4 @@ fun MainViewController(
             )
         }
     }
-
+*/

@@ -27,10 +27,24 @@ class ApiService(private val client: HttpClient) {
     /**
      * Fetches the on-demand items from the specified URL.
      *
+     * @param page The page number to fetch, default is 1.
+     * @param type The type of on-demand content to fetch.
      * @return An [Ondemand] object containing the on-demand items, or null if the request fails.
      */
-    suspend fun fetchOndemandItems(): Ondemand? {
-        val response = client.get("https://www.rrr.org.au/on-demand.json")
+    suspend fun fetchOndemandItems(page: Int = 1, type: String? = null): Ondemand? {
+        // Build the URL with query parameters
+        val urlBuilder = URLBuilder("https://www.rrr.org.au/on-demand.json").apply {
+            // Providing 0 is a 500 response
+            if (page != 0) {
+                parameters.append("page", page.toString())
+            }
+            type?.let {
+                parameters.append("type", it)
+            }
+        }
+
+        val response = client.get(urlBuilder.buildString())
+
         return if (response.status == HttpStatusCode.OK) {
             response.body()
         } else {

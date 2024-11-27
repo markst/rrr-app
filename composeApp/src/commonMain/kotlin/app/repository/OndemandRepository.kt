@@ -11,9 +11,9 @@ class OndemandRepository(private val apiService: ApiService) {
      *
      * @return An [Ondemand] object containing the on-demand items, or null if the request fails.
      */
-    suspend fun fetchOndemandItems(): Ondemand? {
+    suspend fun fetchOndemandItems(page: Int = 0): Ondemand? {
         return try {
-            apiService.fetchOndemandItems()
+            apiService.fetchOndemandItems(page = page)
         } catch (cause: Throwable) {
             println("Error fetching on-demand items: ${cause.message}")
             null

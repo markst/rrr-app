@@ -1,25 +1,29 @@
 package app.di
 
-import app.player.RadioPlayer
-import app.viewmodel.OndemandViewModel
 import app.network.ApiService
 import app.network.NetworkModule
+import app.player.RadioPlayer
 import app.repository.OndemandRepository
+import app.viewmodel.OnDemandNavigationImpl
+import app.viewmodel.OnDemandShowsStateImpl
+import app.viewmodel.OndemandViewModel
+import org.koin.compose.viewmodel.dsl.viewModel
 import org.koin.dsl.module
-import org.koin.core.module.dsl.factoryOf
 
 val appModule = module {
     single { NetworkModule().createHttpClient() }
     single { ApiService(get()) }
     single { OndemandRepository(get()) }
     single { RadioPlayer() }
-    factoryOf(::OndemandRepository)
-    factoryOf(::OndemandViewModel)
 
-//    viewModel { OndemandViewModel() }
-//    scope<NavGraph> {
-//        viewModel { OndemandViewModel() }
-//    }
+    viewModel<OndemandViewModel> { parameters ->
+        OndemandViewModel(
+            state = OnDemandShowsStateImpl(
+                repository = get(),
+                coroutineScope = parameters.get(),
+                navigation = OnDemandNavigationImpl(parameters.get()),
+                mediaPlayer = get()
+            )
+        )
+    }
 }
-
-//expect val defaultPlatformEngine: HttpClientEngine

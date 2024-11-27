@@ -18,7 +18,6 @@ kotlin {
         }
     }
 
-    val xcf = XCFramework()
     listOf(
         iosX64(),
         iosArm64(),
@@ -27,7 +26,6 @@ kotlin {
         iosTarget.binaries.framework {
             binaryOption("bundleId", "com.example.app")
             baseName = "ComposeApp"
-            xcf.add(this)
             isStatic = true
         }
     }
@@ -60,8 +58,10 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
 
-            implementation(libs.kmp.viewmodel.koin.compose)
+            // api(libs.koin.core)
             implementation(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.composeVM)
 
             implementation("dev.chrisbanes.haze:haze:0.9.0-alpha04")
 

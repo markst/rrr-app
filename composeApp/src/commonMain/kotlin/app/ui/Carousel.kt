@@ -4,7 +4,19 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.ProvideTextStyle
@@ -26,15 +38,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import app.viewmodel.EpisodeItemStateImpl
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
-
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun EpisodeModule(
@@ -46,7 +56,7 @@ fun EpisodeModule(
         modifier = modifier,
         contentPadding = contentPadding,
         title = { Text(text = state.title) },
-        titleStyle = TextStyle.Default
+        titleStyle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium)
     ) {
         state.items.forEach { episodeState ->
             when (state.episodeItemType) {
@@ -156,14 +166,14 @@ private fun PaddingValues.vertical() = PaddingValues(
 )
 
 // Define the EpisodeItemState data class
-data class EpisodeItemState(
-    val title: String,
-    val imageUri: String?,
-    val programTitle: String,
-    val duration: Flow<DurationState>,
-    val hasBeenPlayed: Flow<Boolean>,
+interface EpisodeItemState {
+    val title: String
+    val imageUri: String?
+    val programTitle: String
+    val duration: Flow<DurationState>
+    val hasBeenPlayed: Flow<Boolean>
     val onClick: () -> Unit
-)
+}
 
 // Define the DurationState sealed class
 sealed class DurationState {
@@ -180,7 +190,9 @@ data class EpisodeModuleState(
     val title: String,
     val episodeItemType: EpisodeItemType,
     val items: List<EpisodeItemState>
-)
+) : FeedModuleState
+
+sealed interface FeedModuleState
 
 @Composable
 fun StandardEpisodeItem(
@@ -271,7 +283,7 @@ private fun EpisodeModulePreview() = MaterialTheme {
                 title = "Episode Collection",
                 episodeItemType = EpisodeItemType.Standard,
                 items = List(10) {
-                    EpisodeItemState(
+                    EpisodeItemStateImpl(
                         title = "Episode Title that is really long and will get truncated at 3 lines, surely this time",
                         imageUri = null,
                         programTitle = "Program Title",

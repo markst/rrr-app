@@ -7,3 +7,6 @@ val Color.Companion.darkGray: Color
 
 val Color.Companion.orange: Color
     get() = Color(193, 62, 3, 255)
+
+val Color.Companion.RRRRed: Color
+    get() = Color(0xFFcf0607)
