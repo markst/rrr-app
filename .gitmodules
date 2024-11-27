@@ -1,3 +1,6 @@
 [submodule "modules/radioplayer"]
 	path = modules/radioplayer
 	url = https://github.com/markst/radioplayer-kt.git
+[submodule "modules/expandable-player"]
+	path = modules/expandable-player
+	url = https://github.com/markst/expandable-player-kt.git
