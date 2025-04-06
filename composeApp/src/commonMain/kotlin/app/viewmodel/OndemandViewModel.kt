@@ -77,7 +77,10 @@ class OnDemandShowsStateImpl(
                                     programTitle = it.playerItem?.data?.subtitle ?: "no title",
                                     duration = flowOf(DurationState.Total(65.toDuration(unit = DurationUnit.SECONDS))),
                                     hasBeenPlayed = flowOf(false),
-                                    onClick = { onSelectedItem(it) }
+                                    onClick = {
+                                        onSelectedItem(it)
+                                        // onPlayItem(it)
+                                    }
                                 )
                             }
                         )

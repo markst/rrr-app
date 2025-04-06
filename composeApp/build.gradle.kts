@@ -75,6 +75,9 @@ kotlin {
             implementation("io.coil-kt.coil3:coil-network-ktor:3.0.0-alpha06")
 
             // implementation("com.deathsdooor.astroplayer:astroplayer-core:0.1.0")
+
+            implementation(project(":modules:radioplayer:radioplayer"))
+            implementation(project(":modules:expandable-player:expandable"))
         }
     }
 }
@@ -119,5 +122,9 @@ android {
 dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.core.ktx)
+
+    implementation(project(":modules:radioplayer:radioplayer"))
+    // implementation(project(":modules:expandable-player:composeApp"))
+
     testImplementation(libs.junit)
 }

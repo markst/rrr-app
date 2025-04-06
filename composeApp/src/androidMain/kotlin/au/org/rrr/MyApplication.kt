@@ -12,10 +12,8 @@ class MyApplication : Application() {
 
         startKoin {
             androidContext(this@MyApplication)
+
             modules(appModule, androidModule)
-//            modules(appModule, module {
-//                single { PlatformMediaPlayerImpl(this@MyApplication) }
-//            })
         }
     }
 }

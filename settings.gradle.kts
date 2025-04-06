@@ -1,3 +1,6 @@
+import org.gradle.internal.management.VersionCatalogBuilderInternal
+import org.gradle.util.internal.VersionNumber.version
+
 rootProject.name = "rrr"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
@@ -28,6 +31,13 @@ dependencyResolutionManagement {
         }
         mavenCentral()
     }
+//    versionCatalogs {
+//        create("libs") {
+//            from(files("modules/radioplayer/gradle/libs.versions.toml"))
+//        }
+//    }
 }
 
 include(":composeApp")
+include(":modules:radioplayer:radioplayer")
+include(":modules:expandable-player:expandable")

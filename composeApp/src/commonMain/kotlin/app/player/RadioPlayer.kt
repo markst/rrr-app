@@ -2,9 +2,15 @@ package app.player
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.player.MediaPlayerItem
-import app.player.PlatformMediaPlayer
-import app.player.PlaybackState
+
+// import app.player.MediaPlayerItem
+// import app.player.PlatformMediaPlayer
+// import app.player.PlaybackState
+
+import dev.markturnip.radioplayer.MediaPlayerItem
+import dev.markturnip.radioplayer.PlatformMediaPlayer
+import dev.markturnip.radioplayer.PlaybackState
+
 import io.ktor.http.Url
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,8 +33,8 @@ class RadioPlayer : ViewModel(), KoinComponent {
     private fun subscribeToPlaybackState() {
         viewModelScope.launch {
             mediaPlayer.subscribeProgress { progress ->
-                val elapsed = progress.first
-                val duration = progress.second
+                val elapsed = progress.elapsed
+                val duration = progress.duration
                 println("elapsed: $elapsed - duration: $duration")
             }
 
@@ -48,11 +54,11 @@ class RadioPlayer : ViewModel(), KoinComponent {
     }
 
     fun skip(seconds: Int) {
-        mediaPlayer.skip(seconds)
+        mediaPlayer.skip(seconds.toDouble())
     }
 
     fun seekTo(seconds: Int) {
-        mediaPlayer.seekTo(seconds)
+        mediaPlayer.seekWithPosition(seconds.toDouble())
     }
 
     fun playItem(url: String) {
