@@ -22,6 +22,12 @@ import io.ktor.client.statement.*
 import io.ktor.client.plugins.*
 import io.ktor.http.*
 
+// TODO: Add https://www.rrr.org.au/platforms.json
+// Possibly `getclip_api_url` is relevant
+
+// TODO: Add https://ondemand.rrr.org.au/stream/mobile-config.json
+// Possibly `StreamPlaylistURL` is relevant
+
 class ApiService(private val client: HttpClient) {
 
     /**
