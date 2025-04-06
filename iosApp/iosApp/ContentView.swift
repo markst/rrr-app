@@ -5,13 +5,13 @@ import ComposeApp
 struct ComposeView: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController(
-            createUIViewController: {
-                let viewController = UIViewController()
-                viewController.view = UIImageView(image: UIImage(named: "screengrab"))
-                return viewController
-            }
-        )
+        MainViewControllerKt.MainViewController()
+//            createUIViewController: {
+//                let viewController = UIViewController()
+//                viewController.view = UIImageView(image: UIImage(named: "screengrab"))
+//                return viewController
+//            }
+//        )
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
