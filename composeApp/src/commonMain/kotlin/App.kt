@@ -28,6 +28,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import app.theme.RRRRed
 import app.ui.OnDemandShowsScreen
 import app.ui.PlayerView
 import app.viewmodel.OnDemandShowsState
@@ -84,7 +85,8 @@ fun App() {
             modifier = Modifier
                 .fillMaxWidth()
                 .expandable(handler = handler, scope = scope)
-                .hazeChild(state = hazeState, shape = RoundedCornerShape((35 - (20 * handler.fraction.value)).dp)),
+                .background(Color.RRRRed),
+                //.hazeChild(state = hazeState, shape = RoundedCornerShape((35 - (20 * handler.fraction.value)).dp)),
             miniHandler = handler
         )
 
