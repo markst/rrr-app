@@ -28,7 +28,6 @@ interface OnDemandNavigation {
     fun navigateToDetails(item: OnDemandItem)
 }
 
-
 class OndemandViewModel(
     state: OnDemandShowsState
 ) : ViewModel(), OnDemandShowsState by state
@@ -78,8 +77,12 @@ class OnDemandShowsStateImpl(
                                     duration = flowOf(DurationState.Total(65.toDuration(unit = DurationUnit.SECONDS))),
                                     hasBeenPlayed = flowOf(false),
                                     onClick = {
-                                        onSelectedItem(it)
-                                        // onPlayItem(it)
+                                        // For demo purposes:
+                                        if (index == 0) {
+                                            onSelectedItem(it)
+                                        } else {
+                                            onPlayItem(it)
+                                        }
                                     }
                                 )
                             }
