@@ -1,24 +1,40 @@
 package app.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -28,6 +44,7 @@ import dev.markturnip.expandable.MinimizableHandler
 import org.jetbrains.compose.resources.painterResource
 import rrr.composeapp.generated.resources.Res
 import rrr.composeapp.generated.resources.tree_frog
+import kotlin.math.min
 
 @Composable
 fun PlayerView(modifier: Modifier = Modifier, miniHandler: MinimizableHandler) {
@@ -109,7 +126,7 @@ fun PlayerView(modifier: Modifier = Modifier, miniHandler: MinimizableHandler) {
                 .alpha(1.0f - (4.0f * miniHandler.fraction.value))
                 .fillMaxWidth()
         ) {
-            // ProgressButton()
+            ProgressButton()
             Column(
                 verticalArrangement = Arrangement.spacedBy(-6.dp),
                 modifier = Modifier
@@ -124,5 +141,42 @@ fun PlayerView(modifier: Modifier = Modifier, miniHandler: MinimizableHandler) {
                 Text(detail, color = Color.Black)
             }
         }
+    }
+}
+
+@Composable
+fun ProgressButton() {
+    var progress by remember { mutableStateOf(0.4f) }
+
+    Box(
+        modifier = Modifier
+            .aspectRatio(ratio = 1.0f)
+            .clip(CircleShape)
+            .background(Color.White)
+            .clickable {
+                progress = min(progress + 0.1f, 1f)
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        val animatedProgress by animateFloatAsState(
+            targetValue = progress,
+            animationSpec = tween(durationMillis = 200, easing = LinearEasing)
+        )
+
+        CircularProgressIndicator(
+            progress = animatedProgress,
+            modifier = Modifier
+                .size(45.dp),
+            strokeWidth = 4.dp,
+            color = Color.Green,
+            backgroundColor = Color.Black
+        )
+
+        Icon(
+            imageVector = Icons.Default.PlayArrow,
+            contentDescription = null,
+            tint = Color.Black,
+            modifier = Modifier.size(24.dp)
+        )
     }
 }
