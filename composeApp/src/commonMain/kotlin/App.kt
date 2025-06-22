@@ -37,6 +37,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.ui.OnDemandShowsScreen
 import app.ui.PlayerView
+import app.ui.PlayerViewModel
 import app.ui.StandardEpisodeItem
 import app.viewmodel.LiveShowState
 import app.viewmodel.LiveShowViewModel
@@ -50,6 +51,7 @@ import dev.markturnip.expandable.ExpandableSettings
 import dev.markturnip.expandable.MinimizableHandler
 import dev.markturnip.expandable.expandable
 import io.github.ahmad_hamwi.compose.pagination.PaginatedLazyVerticalGrid
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.parameter.parametersOf
@@ -58,6 +60,7 @@ import org.koin.core.parameter.parametersOf
 fun App() {
     val scope = rememberCoroutineScope()
     val hazeState = remember { HazeState() }
+    val playerViewModel: PlayerViewModel = koinViewModel()
     val settings = ExpandableSettings(
         minimizedHeight = 70.dp,
         maximizedHeight = 650.dp, // Use screen height minus min?
@@ -95,7 +98,8 @@ fun App() {
                 .expandable(handler = handler, scope = scope)
 //                .background(Color.RRRRed),
                 .hazeChild(state = hazeState, shape = RoundedCornerShape((35 - (20 * handler.fraction.value)).dp)),
-            miniHandler = handler
+            miniHandler = handler,
+            state = playerViewModel
         )
 
     }
@@ -127,7 +131,9 @@ fun Navigation(
             slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, spring(
                 dampingRatio = 0.9f,
                 stiffness = Spring.StiffnessMedium,
-            ))                             },
+            )
+            )
+        },
         popExitTransition = {
             slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, spring(
                 dampingRatio = 0.9f,

@@ -20,17 +20,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -38,37 +35,65 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.common.formatTime
+import app.player.RadioPlayer
+import app.ui.PlayerViewState
+import coil3.compose.AsyncImage
 import dev.markturnip.expandable.MinimizableHandler
+import dev.markturnip.radioplayer.PlaybackState
+import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
 import rrr.composeapp.generated.resources.Res
+import rrr.composeapp.generated.resources.ic_pause
+import rrr.composeapp.generated.resources.ic_play
 import rrr.composeapp.generated.resources.tree_frog
-import kotlin.math.min
+
+enum class PlayerButtonState {
+    PLAY, PAUSE, BUFFERING
+}
 
 @Composable
-fun PlayerView(modifier: Modifier = Modifier, miniHandler: MinimizableHandler) {
-    val title = "Menage Backburners 2 Snippets"
-    val detail = "Ménage"
-    val behindTrack = "Behind this track"
+fun PlayerView(
+    modifier: Modifier = Modifier,
+    miniHandler: MinimizableHandler,
+    state: PlayerViewState
+) {
+    val playbackState by state.playbackState.collectAsState()
+    val progress by state.progress.collectAsState()
+    val duration by state.duration.collectAsState()
+    val progressPercentage by state.progressPercentage.collectAsState()
+
+    val buttonState = when (playbackState) {
+        PlaybackState.PLAYING -> PlayerButtonState.PAUSE
+        PlaybackState.BUFFERING -> PlayerButtonState.BUFFERING
+        else -> PlayerButtonState.PLAY
+    }
 
     Box(
-        contentAlignment =  Alignment.TopCenter,
+        contentAlignment = Alignment.TopCenter,
         modifier = modifier
             .fillMaxWidth()
             .clipToBounds()
     ) {
-        Image(
-            painter = painterResource(Res.drawable.tree_frog),
-            contentDescription = "1",
-            contentScale = ContentScale.FillHeight,
+        Box(
             modifier = Modifier
                 .wrapContentSize(unbounded = true, align = Alignment.TopCenter)
                 .height(miniHandler.settings.maximizedHeight)
                 .fillMaxWidth()
                 .alpha(4.0f * miniHandler.fraction.value)
                 .clipToBounds()
-        )
+                .background(Color.Gray)
+        ) {
+            AsyncImage(
+                model = state.artworkUrl,
+                contentDescription = "Artwork",
+                contentScale = ContentScale.FillHeight,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
         Column(
             modifier = Modifier
@@ -86,18 +111,26 @@ fun PlayerView(modifier: Modifier = Modifier, miniHandler: MinimizableHandler) {
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        title,
+                        state.title,
                         color = Color.White,
                         modifier = Modifier.background(Color.Black),
                         fontWeight = FontWeight.Medium,
                         style = MaterialTheme.typography.subtitle1
                     )
-                    Text(detail, color = Color.White, modifier = Modifier.background(Color.Black))
-                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        behindTrack,
+                        state.artist,
                         color = Color.White,
                         modifier = Modifier.background(Color.Black)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "Open Details",
+                        color = Color.White,
+                        modifier = Modifier
+                            .background(Color.Black)
+                            .clickable {
+                                state.onOpenDetails()
+                            }
                     )
                 }
                 Spacer(modifier = Modifier.weight(1f))
@@ -109,10 +142,64 @@ fun PlayerView(modifier: Modifier = Modifier, miniHandler: MinimizableHandler) {
                 modifier = Modifier
                     .fillMaxSize()
             ) {
-                Spacer(modifier = Modifier.weight(1f))
-                Text("Play")
-                Spacer(modifier = Modifier.weight(1f))
-                Text("0:12:34")
+                Text(
+                    formatTime(progress.toInt()),
+                    color = Color.White,
+                    style = MaterialTheme.typography.h4,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Seek backward button
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.8f))
+                            .clickable { state.onSeekBackward() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "−10",
+                            color = Color.Black,
+                            style = MaterialTheme.typography.caption,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    // Existing player button
+                    Box(
+                        modifier = Modifier.size(50.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PlayerButton(
+                            state = buttonState,
+                            progress = progressPercentage,
+                            onClick = state::onPlayPauseClick,
+                            size = 50.dp
+                        )
+                    }
+
+                    // Seek forward button
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.8f))
+                            .clickable { state.onSeekForward() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "+10",
+                            color = Color.Black,
+                            style = MaterialTheme.typography.caption,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.weight(1f))
             }
         }
@@ -126,57 +213,86 @@ fun PlayerView(modifier: Modifier = Modifier, miniHandler: MinimizableHandler) {
                 .alpha(1.0f - (4.0f * miniHandler.fraction.value))
                 .fillMaxWidth()
         ) {
-            ProgressButton()
+            PlayerButton(
+                state = buttonState,
+                progress = progressPercentage,
+                onClick = state::onPlayPauseClick,
+                size = 45.dp
+            )
             Column(
                 verticalArrangement = Arrangement.spacedBy(-6.dp),
                 modifier = Modifier
                     .background(Color.Transparent)
             ) {
                 Text(
-                    title,
+                    state.title,
                     color = Color.Black,
                     fontWeight = FontWeight.Medium,
                     style = MaterialTheme.typography.subtitle1
                 )
-                Text(detail, color = Color.Black)
+                Text(state.artist, color = Color.Black)
             }
         }
     }
 }
 
 @Composable
-fun ProgressButton() {
-    var progress by remember { mutableStateOf(0.4f) }
-
+fun PlayerButton(
+    state: PlayerButtonState,
+    progress: Float = 0f,
+    onClick: () -> Unit,
+    size: androidx.compose.ui.unit.Dp = 45.dp
+) {
     Box(
         modifier = Modifier
             .aspectRatio(ratio = 1.0f)
+            .size(size)
             .clip(CircleShape)
             .background(Color.White)
-            .clickable {
-                progress = min(progress + 0.1f, 1f)
-            },
+            .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
+        // Progress ring
         val animatedProgress by animateFloatAsState(
             targetValue = progress,
-            animationSpec = tween(durationMillis = 200, easing = LinearEasing)
+            animationSpec = tween(durationMillis = 300, easing = LinearEasing)
         )
 
         CircularProgressIndicator(
             progress = animatedProgress,
-            modifier = Modifier
-                .size(45.dp),
+            modifier = Modifier.size(size),
             strokeWidth = 4.dp,
             color = Color.Green,
             backgroundColor = Color.Black
         )
 
-        Icon(
-            imageVector = Icons.Default.PlayArrow,
-            contentDescription = null,
-            tint = Color.Black,
-            modifier = Modifier.size(24.dp)
-        )
+        // Center content
+        when (state) {
+            PlayerButtonState.BUFFERING -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(size * 0.5f),
+                    strokeWidth = 2.dp,
+                    color = Color.Black
+                )
+            }
+
+            PlayerButtonState.PAUSE -> {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_pause),
+                    contentDescription = "Pause",
+                    tint = Color.Black,
+                    modifier = Modifier.size(size * 0.4f)
+                )
+            }
+
+            PlayerButtonState.PLAY -> {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_play),
+                    contentDescription = "Play",
+                    tint = Color.Black,
+                    modifier = Modifier.size(size * 0.4f)
+                )
+            }
+        }
     }
 }

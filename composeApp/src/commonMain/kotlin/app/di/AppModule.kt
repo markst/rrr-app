@@ -6,11 +6,16 @@ import app.player.RadioPlayer
 import app.repository.OnAirRepositoryImpl
 import app.repository.OnAirRepository
 import app.repository.OndemandRepository
+import app.ui.PlayerViewModel
+import app.ui.PlayerViewStateImpl
 import app.viewmodel.OnDemandNavigationImpl
 import app.viewmodel.OnDemandShowsStateImpl
 import app.viewmodel.OndemandViewModel
 import app.viewmodel.LiveShowViewModel
 import app.viewmodel.LiveShowStateImpl
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.koin.compose.viewmodel.dsl.viewModel
 import org.koin.dsl.module
 
@@ -19,7 +24,16 @@ val appModule = module {
     single { ApiService(get()) }
     single { OndemandRepository(get()) }
     single<OnAirRepository> { OnAirRepositoryImpl(get()) }
-    single { RadioPlayer() }
+
+    // Create a single application-scoped CoroutineScope for RadioPlayer
+    single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.Main) }
+    single { RadioPlayer(get()) }
+
+    viewModel<PlayerViewModel> {
+        PlayerViewModel(
+            state = PlayerViewStateImpl(get())
+        )
+    }
 
     viewModel<OndemandViewModel> { parameters ->
         OndemandViewModel(
