@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -43,15 +42,14 @@ import app.viewmodel.LiveShowState
 import app.viewmodel.LiveShowViewModel
 import app.viewmodel.OnDemandShowsState
 import app.viewmodel.OndemandViewModel
-import dev.chrisbanes.haze.HazeDefaults
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
-import dev.chrisbanes.haze.hazeChild
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import dev.markturnip.expandable.ExpandableSettings
 import dev.markturnip.expandable.MinimizableHandler
 import dev.markturnip.expandable.expandable
 import io.github.ahmad_hamwi.compose.pagination.PaginatedLazyVerticalGrid
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.parameter.parametersOf
@@ -59,7 +57,7 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun App() {
     val scope = rememberCoroutineScope()
-    val hazeState = remember { HazeState() }
+    val hazeState = rememberHazeState()
     val playerViewModel: PlayerViewModel = koinViewModel()
     val settings = ExpandableSettings(
         minimizedHeight = 70.dp,
@@ -77,13 +75,7 @@ fun App() {
     ) {
         Navigation(
             modifier = Modifier
-                .haze(
-                    state = hazeState,
-                    style = HazeDefaults.style(
-                        blurRadius = 18.dp,
-                        backgroundColor = Color.Gray.copy(0.6f)
-                    ),
-                )
+                .hazeSource(state = hazeState)
         )
 
         Box(
@@ -96,8 +88,14 @@ fun App() {
             modifier = Modifier
                 .fillMaxWidth()
                 .expandable(handler = handler, scope = scope)
-//                .background(Color.RRRRed),
-                .hazeChild(state = hazeState, shape = RoundedCornerShape((35 - (20 * handler.fraction.value)).dp)),
+                .hazeEffect(
+                    state = hazeState,
+                    style = HazeStyle(
+                        blurRadius = 18.dp,
+                        backgroundColor = Color.Gray.copy(0.6f),
+                        tint = null
+                    )
+                ),
             miniHandler = handler,
             state = playerViewModel
         )
