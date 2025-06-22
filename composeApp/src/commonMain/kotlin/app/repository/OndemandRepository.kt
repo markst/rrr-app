@@ -27,11 +27,16 @@ class OndemandRepository(private val apiService: ApiService) {
      * @return The URL of the clip, or null if the request fails.
      */
     suspend fun getClip(item: OnDemandItem): String? {
-        // TODO: Some audio types contain the audio_file path.
         return try {
-            item.playerItem?.data?.timestamp?.let {
+            // First, check if audio_file is available (for audio archives)
+            item.playerItem?.data?.audioFile?.path?.let { audioFilePath ->
+                return audioFilePath
+            }
+
+            // Fall back to timestamp-based clip URL (for clips)
+            item.playerItem?.data?.timestamp?.let { timestamp ->
                 apiService.getClip(
-                    startTime = it,
+                    startTime = timestamp,
                     mode = "r"
                 )
             }

@@ -33,8 +33,17 @@ data class OnDemandItem(
             @SerialName("subtitle") val subtitle: String,
             @SerialName("timestamp") val timestamp: String? = null,
             @SerialName("duration") val duration: Float? = null,
+            @SerialName("audio_file") val audioFile: AudioFile? = null,
             @SerialName("image") val image: ImageItem? = null
         ) {
+            @Serializable
+            data class AudioFile(
+                @SerialName("path") val path: String,
+                @SerialName("content_type") val contentType: String?,
+                @SerialName("size") val size: Long?,
+                @SerialName("duration") val duration: Double?
+            )
+
             @Serializable
             data class ImageItem(
                 @SerialName("title") val title: String?,
