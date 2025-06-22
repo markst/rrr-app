@@ -39,6 +39,7 @@ kotlin {
             implementation(libs.androidx.media3.common)
             implementation(libs.androidx.media3.exoplayer)
             implementation(libs.androidx.media3.exoplayer.hls)
+
             // implementation(libs.jetbrains.kotlin.gradlePlugin)
         }
         iosMain.dependencies {
@@ -51,6 +52,7 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
+            implementation(compose.materialIconsExtended)
 
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.serialization)
@@ -66,20 +68,17 @@ kotlin {
             implementation(libs.haze)
             implementation(libs.lazyPaginationCompose)
 
-            // implementation("org.jetbrains.compose.material3:material3-icons-core:1.6.10")
-
             // TODO: Replace `navigation-compose` with `solivagant.navigation`?
             // implementation(libs.solivagant.navigation)
 
-            implementation("org.jetbrains.androidx.navigation:navigation-compose:2.7.0-alpha03")
-            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1")
-            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
+            implementation(libs.navigation.compose)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.kotlinx.datetime)
 
-            implementation("io.coil-kt.coil3:coil-compose:3.0.0-alpha06")
-            implementation("io.coil-kt.coil3:coil-network-ktor:3.0.0-alpha06")
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
 
             // implementation("com.deathsdooor.astroplayer:astroplayer-core:0.1.0")
-
             implementation(project(":modules:radioplayer:radioplayer"))
             implementation(project(":modules:expandable-player:expandable"))
         }
