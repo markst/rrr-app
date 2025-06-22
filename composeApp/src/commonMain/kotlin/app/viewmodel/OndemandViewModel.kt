@@ -18,10 +18,9 @@ import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import kotlin.time.DurationUnit
+import kotlinx.coroutines.launch
 import kotlin.time.toDuration
-import kotlinx.coroutines.delay
 import kotlin.time.Duration
 
 interface OnDemandShowsState {
@@ -135,14 +134,17 @@ class OnDemandShowsStateImpl(
                 // Update UI or state with the clip URL
                 println("Clip URL: $clipUrl")
 
+                val detailsUrl = item.path?.let { "https://www.rrr.org.au$it" }
                 val mediaItem = MediaPlayerItemItem(
                     title = item.playerItem?.data?.title ?: "RRR",
+                    artist = item.playerItem?.data?.subtitle,
                     url = clipUrl,
-                    artworkUrl = item.previewImageUrl
+                    artworkUrl = item.previewImageUrl,
+                    detailsUrl = detailsUrl
                 )
                 mediaPlayer.playItem(mediaItem)
             } else {
-                println("Failed to get clip URL")
+                println("Failed to get clip URL ${item.id}")
             }
         }
     }
