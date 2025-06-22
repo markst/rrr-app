@@ -97,7 +97,7 @@ class OnDemandShowsStateImpl(
                     val states = listOf(ondemandPage0, ondemandPage1).mapIndexed { index, ondemand ->
                         EpisodeModuleState(
                             identifier = "item_${index}.id", // Differentiate between page 0 and 1
-                            title = "On Demand Page ${index}",
+                            title = "On Demand Page $index",
                             episodeItemType = EpisodeItemType.Standard,
                             items = ondemand.items.mapIndexedNotNull { _, item ->
                                 item.toEpisodeItemStateImpl(

@@ -24,10 +24,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Slider
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -148,89 +153,192 @@ fun PlayerView(
                     style = MaterialTheme.typography.h4,
                     fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.height(16.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(24.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Seek backward button
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.8f))
-                            .clickable { state.onSeekBackward() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "−10",
-                            color = Color.Black,
-                            style = MaterialTheme.typography.caption,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    // Existing player button
-                    Box(
-                        modifier = Modifier.size(50.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        PlayerButton(
-                            state = buttonState,
-                            progress = progressPercentage,
-                            onClick = state::onPlayPauseClick,
-                            size = 50.dp
-                        )
-                    }
-
-                    // Seek forward button
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.8f))
-                            .clickable { state.onSeekForward() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "+10",
-                            color = Color.Black,
-                            style = MaterialTheme.typography.caption,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                Spacer(modifier = Modifier.height(24.dp))
+                PlayerActions(
+                    buttonState = buttonState,
+                    progressPercentage = progressPercentage,
+                    progress = progress,
+                    duration = duration,
+                    isLive = state.isLive,
+                    onPlayPauseClick = state::onPlayPauseClick,
+                    onSeekBackward = state::onSeekBackward,
+                    onSeekForward = state::onSeekForward,
+                    onSeek = { value -> state.onSeek(value) }
+                )
                 Spacer(modifier = Modifier.weight(1f))
             }
         }
 
-        // Top mini player:
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        // Top mini player
+        MiniPlayer(
+            buttonState = buttonState,
+            progressPercentage = progressPercentage,
+            title = state.title,
+            artist = state.artist,
+            onPlayPauseClick = state::onPlayPauseClick,
             modifier = Modifier
                 .height(miniHandler.settings.minimizedHeight)
                 .padding(14.dp)
                 .alpha(1.0f - (4.0f * miniHandler.fraction.value))
                 .fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+fun MiniPlayer(
+    buttonState: PlayerButtonState,
+    progressPercentage: Float,
+    title: String,
+    artist: String,
+    onPlayPauseClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = modifier
+    ) {
+        PlayerButton(
+            state = buttonState,
+            progress = progressPercentage,
+            onClick = onPlayPauseClick,
+            size = 45.dp
+        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(-6.dp),
+            modifier = Modifier
+                .background(Color.Transparent)
         ) {
-            PlayerButton(
-                state = buttonState,
-                progress = progressPercentage,
-                onClick = state::onPlayPauseClick,
-                size = 45.dp
+            Text(
+                title,
+                color = Color.Black,
+                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.subtitle1
             )
-            Column(
-                verticalArrangement = Arrangement.spacedBy(-6.dp),
-                modifier = Modifier
-                    .background(Color.Transparent)
+            Text(artist, color = Color.Black)
+        }
+    }
+}
+
+@Composable
+fun PlayerActions(
+    buttonState: PlayerButtonState,
+    progressPercentage: Float,
+    progress: Double,
+    duration: Double,
+    isLive: Boolean,
+    onPlayPauseClick: () -> Unit,
+    onSeekBackward: () -> Unit,
+    onSeekForward: () -> Unit,
+    onSeek: (Float) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var isTracking by remember { mutableStateOf(false) }
+    var trackingValue by remember { mutableStateOf(0f) }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Seek backward button
+            if (!isLive) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.8f))
+                        .clickable { onSeekBackward() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "−10",
+                        color = Color.Black,
+                        style = MaterialTheme.typography.caption,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            // Player button
+            Box(
+                modifier = Modifier.size(50.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Text(
-                    state.title,
-                    color = Color.Black,
-                    fontWeight = FontWeight.Medium,
-                    style = MaterialTheme.typography.subtitle1
+                PlayerButton(
+                    state = buttonState,
+                    progress = progressPercentage,
+                    onClick = onPlayPauseClick,
+                    size = 50.dp
                 )
-                Text(state.artist, color = Color.Black)
+            }
+
+            // Seek forward button
+            if (!isLive) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.8f))
+                        .clickable { onSeekForward() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "+10",
+                        color = Color.Black,
+                        style = MaterialTheme.typography.caption,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Seek slider
+        if (!isLive) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 32.dp)
+            ) {
+                Slider(
+                    value = if (isTracking) trackingValue else progressPercentage,
+                    onValueChange = { value ->
+                        if (!isTracking) {
+                            isTracking = true
+                        }
+                        trackingValue = value
+                    },
+                    onValueChangeFinished = {
+                        onSeek(trackingValue)
+                        isTracking = false
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = androidx.compose.material.SliderDefaults.colors(
+                        thumbColor = Color.Transparent,
+                        activeTrackColor = Color.White,
+                        inactiveTrackColor = Color.White.copy(alpha = 0.3f)
+                    )
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = formatTime(progress.toInt()),
+                        color = Color.White,
+                        style = MaterialTheme.typography.caption
+                    )
+                    Text(
+                        text = formatTime(duration.toInt()),
+                        color = Color.White,
+                        style = MaterialTheme.typography.caption
+                    )
+                }
             }
         }
     }

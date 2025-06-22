@@ -44,6 +44,7 @@ class RadioPlayer(
     val artist: String get() = _currentMediaItem.value?.artist ?: ""
     val artworkUrl: String? get() = _currentMediaItem.value?.artworkUrl
     val detailsUrl: String? get() = (_currentMediaItem.value as? MediaPlayerItemItem)?.detailsUrl
+    val isLive: Boolean get() = _currentMediaItem.value?.isLive ?: false
 
     init {
         subscribeToPlaybackState()
@@ -83,7 +84,7 @@ class RadioPlayer(
     }
 
     fun playItem(url: String) {
-        playItem(MediaPlayerItemItem(title = "RRR", url = url))
+        playItem(MediaPlayerItemItem(title = "RRR", url = url, isLive = true))
     }
 
     fun playItem(mediaPlayerItem: MediaPlayerItem) {

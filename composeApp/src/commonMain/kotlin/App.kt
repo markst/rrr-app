@@ -214,8 +214,6 @@ fun PaginatedList(
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 120.dp),
         content = {
             val items = onDemandShowsState.paginationState.allItems!!
-            // val trimmedItems = items.dropLast(items.size % 3)
-
             item(span = { GridItemSpan(maxLineSpan) }) {
                 OnAir(state = liveShowState)
                 Spacer(modifier = Modifier.height(20.dp))

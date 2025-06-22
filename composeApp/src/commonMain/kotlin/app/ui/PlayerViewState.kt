@@ -14,9 +14,11 @@ interface PlayerViewState {
     val artist: String
     val artworkUrl: String?
     val detailsUrl: String?
+    val isLive: Boolean
     fun onPlayPauseClick()
     fun onSeekBackward()
     fun onSeekForward()
+    fun onSeek(position: Float)
     fun onOpenDetails()
 }
 
@@ -32,6 +34,7 @@ class PlayerViewStateImpl(
     override val artist: String get() = radioPlayer.artist
     override val artworkUrl: String? get() = radioPlayer.artworkUrl
     override val detailsUrl: String? get() = radioPlayer.detailsUrl
+    override val isLive: Boolean get() = radioPlayer.isLive
 
     override fun onPlayPauseClick() {
         when (playbackState.value) {
@@ -51,6 +54,11 @@ class PlayerViewStateImpl(
 
     override fun onSeekForward() {
         radioPlayer.skip(10)
+    }
+
+    override fun onSeek(position: Float) {
+        val seconds = (position * duration.value).toInt()
+        radioPlayer.seekTo(seconds)
     }
 
     override fun onOpenDetails() {
