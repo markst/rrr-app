@@ -5,10 +5,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
@@ -28,9 +35,11 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import app.theme.RRRRed
 import app.ui.OnDemandShowsScreen
 import app.ui.PlayerView
+import app.ui.StandardEpisodeItem
+import app.viewmodel.LiveShowState
+import app.viewmodel.LiveShowViewModel
 import app.viewmodel.OnDemandShowsState
 import app.viewmodel.OndemandViewModel
 import dev.chrisbanes.haze.HazeDefaults
@@ -40,8 +49,7 @@ import dev.chrisbanes.haze.hazeChild
 import dev.markturnip.expandable.ExpandableSettings
 import dev.markturnip.expandable.MinimizableHandler
 import dev.markturnip.expandable.expandable
-import org.jetbrains.compose.resources.ExperimentalResourceApi
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import io.github.ahmad_hamwi.compose.pagination.PaginatedLazyVerticalGrid
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.parameter.parametersOf
@@ -53,7 +61,7 @@ fun App() {
     val settings = ExpandableSettings(
         minimizedHeight = 70.dp,
         maximizedHeight = 650.dp, // Use screen height minus min?
-        bottomPadding = 100.dp,
+        bottomPadding = 40.dp,
         expandedBottomPadding = 8.dp,
         cornerRadius = 35.dp
     )
@@ -85,8 +93,8 @@ fun App() {
             modifier = Modifier
                 .fillMaxWidth()
                 .expandable(handler = handler, scope = scope)
-                .background(Color.RRRRed),
-                //.hazeChild(state = hazeState, shape = RoundedCornerShape((35 - (20 * handler.fraction.value)).dp)),
+//                .background(Color.RRRRed),
+                .hazeChild(state = hazeState, shape = RoundedCornerShape((35 - (20 * handler.fraction.value)).dp)),
             miniHandler = handler
         )
 
@@ -128,8 +136,17 @@ fun Navigation(
         }
     ) {
         composable("ondemandList") { entry ->
-            val viewModel: OndemandViewModel = koinViewModel { parametersOf(entry.lifecycleScope, navController) }
-            OndemandList(state = viewModel)
+            val liveShowState: LiveShowViewModel = koinViewModel { parametersOf(entry.lifecycleScope) }
+            val onDemandShowsState: OndemandViewModel = koinViewModel { parametersOf(entry.lifecycleScope, navController) }
+
+//            OndemandList(
+//                liveShowState = liveShowState,
+//                onDemandShowsState = onDemandShowsState
+//            )
+            PaginatedList(
+                liveShowState = liveShowState,
+                onDemandShowsState = onDemandShowsState
+            )
         }
         composable("detail/{itemId}") { backStackEntry ->
             val itemId = backStackEntry.arguments?.getString("itemId")
@@ -140,7 +157,8 @@ fun Navigation(
 
 @Composable
 fun OndemandList(
-    state: OnDemandShowsState,
+    liveShowState: LiveShowState,
+    onDemandShowsState: OnDemandShowsState,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -152,13 +170,59 @@ fun OndemandList(
         Column(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            OnAir()
+            OnAir(
+                state = liveShowState
+            )
             OnDemandShowsScreen(
-                state = state
+                state = onDemandShowsState
             )
         }
     }
 }
+
+@Composable
+fun PaginatedList(
+    liveShowState: LiveShowState,
+    onDemandShowsState: OnDemandShowsState,
+    modifier: Modifier = Modifier
+) {
+    PaginatedLazyVerticalGrid(
+        paginationState = onDemandShowsState.paginationState,
+        columns = GridCells.Adaptive(120.dp),
+        firstPageProgressIndicator = {
+            CircularProgressIndicator()
+        },
+        newPageProgressIndicator = {
+            CircularProgressIndicator()
+        },
+        firstPageErrorIndicator = { e ->
+            Text("First Page")
+        },
+        newPageErrorIndicator = { e ->
+            Text("New Page Error")
+        },
+        firstPageEmptyIndicator = {
+            Text("First Page Empty")
+        },
+        newPageEmptyIndicator = {
+            Text("New Page Empty")
+        },
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 120.dp),
+        content = {
+            val items = onDemandShowsState.paginationState.allItems!!
+            // val trimmedItems = items.dropLast(items.size % 3)
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                OnAir(state = liveShowState)
+                Spacer(modifier = Modifier.height(20.dp))
+            }
+            itemsIndexed(items) { _, item ->
+                StandardEpisodeItem(state = item, onClick = item.onClick)
+            }
+        }
+    )
+}
+
 @Composable
 fun DetailScreen(navController: NavController, itemId: String?) {
     // Use a Box to set the background color and contain the content

@@ -7,21 +7,26 @@ import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
 import app.common.LoadingState
 import app.model.OnDemandItem
+import app.player.MediaPlayerItemItem
 import app.player.RadioPlayer
 import app.repository.OndemandRepository
 import app.ui.DurationState
 import app.ui.EpisodeItemState
 import app.ui.EpisodeItemType
 import app.ui.EpisodeModuleState
+import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
+import kotlinx.coroutines.delay
+import kotlin.time.Duration
 
 interface OnDemandShowsState {
     val modules: LoadingState<List<EpisodeModuleState>>
+    val paginationState: PaginationState<Int, EpisodeItemState>
 }
 
 interface OnDemandNavigation {
@@ -52,8 +57,34 @@ class OnDemandShowsStateImpl(
     override var modules: LoadingState<List<EpisodeModuleState>> by mutableStateOf(LoadingState.Loading)
         private set
 
+    override val paginationState = PaginationState<Int, EpisodeItemState>(
+        initialPageKey = 1,
+        onRequestPage = { loadPage(it) }
+    )
+
     init {
         fetchOnDemandModules()
+    }
+
+    private fun loadPage(pageKey: Int) {
+        coroutineScope.launch {
+            try {
+                val ondemandPage = repository.fetchOndemandItems(page = pageKey)
+                val pages = ondemandPage?.items?.mapNotNull {
+                    it.toEpisodeItemStateImpl {
+                        onPlayItem(it)
+                    }
+                } ?: emptyList()
+
+                paginationState.appendPage(
+                    items = pages,
+                    isLastPage = false,
+                    nextPageKey = pageKey + 1
+                )
+            } catch (e: Exception) {
+                paginationState.setError(e)
+            }
+        }
     }
 
     private fun fetchOnDemandModules() {
@@ -69,19 +100,13 @@ class OnDemandShowsStateImpl(
                             identifier = "item_${index}.id", // Differentiate between page 0 and 1
                             title = "On Demand Page ${index}",
                             episodeItemType = EpisodeItemType.Standard,
-                            items = ondemand.items.map {
-                                EpisodeItemStateImpl(
-                                    title = it.playerItem?.data?.title ?: "no title",
-                                    imageUri = it.previewImageUrl ?: it.playerItem?.data?.image?.path,
-                                    programTitle = it.playerItem?.data?.subtitle ?: "no title",
-                                    duration = flowOf(DurationState.Total(65.toDuration(unit = DurationUnit.SECONDS))),
-                                    hasBeenPlayed = flowOf(false),
+                            items = ondemand.items.mapIndexedNotNull { _, item ->
+                                item.toEpisodeItemStateImpl(
                                     onClick = {
-                                        // For demo purposes:
                                         if (index == 0) {
-                                            onSelectedItem(it)
+                                            onSelectedItem(item)
                                         } else {
-                                            onPlayItem(it)
+                                            onPlayItem(item)
                                         }
                                     }
                                 )
@@ -109,32 +134,51 @@ class OnDemandShowsStateImpl(
             if (clipUrl != null) {
                 // Update UI or state with the clip URL
                 println("Clip URL: $clipUrl")
-                mediaPlayer.playItem(clipUrl)
+
+                val mediaItem = MediaPlayerItemItem(
+                    title = item.playerItem?.data?.title ?: "RRR",
+                    url = clipUrl,
+                    artworkUrl = item.previewImageUrl
+                )
+                mediaPlayer.playItem(mediaItem)
             } else {
                 println("Failed to get clip URL")
             }
         }
     }
-
-    fun playLive() {
-        coroutineScope.launch {
-            val stream = "https://mediaserviceslive.akamaized.net/hls/live/2038308/triplejnsw/index.m3u8"
-            // val stream = "https://as-hls-ww-live.akamaized.net/pool_904/live/ww/bbc_radio_scotland_fm/bbc_radio_scotland_fm.isml/bbc_radio_scotland_fm-audio%3d96000.norewind.m3u8"
-            // val stream = "https://as-hls-ww-live.akamaized.net/pool_904/live/ww/bbc_radio_suffolk/bbc_radio_suffolk.isml/bbc_radio_suffolk-audio%3d96000.norewind.m3u8"
-            mediaPlayer.playItem(stream)
-        }
+    /*
+    override fun onDestroy() {
+        viewModelScope.cancel()
     }
-
-//    override fun onDestroy() {
-//        viewModelScope.cancel()
-//    }
+    */
 }
 
 data class EpisodeItemStateImpl(
     override val title: String,
     override val imageUri: String?,
     override val programTitle: String,
+    override val type: String?,
     override val duration: Flow<DurationState>,
     override val hasBeenPlayed: Flow<Boolean>,
     override val onClick: () -> Unit
 ) : EpisodeItemState
+
+fun OnDemandItem.PlayerItem.EpisodeItem.toDuration(): Duration? {
+    return duration?.toDouble()?.toDuration(unit = DurationUnit.SECONDS)
+}
+
+fun OnDemandItem.toEpisodeItemStateImpl(
+    hasBeenPlayedFlow: Flow<Boolean> = flowOf(false),
+    onClick: () -> Unit = {}
+): EpisodeItemState? {
+    val episode = this.playerItem?.data ?: return null
+    return EpisodeItemStateImpl(
+        title = episode.title ?: "no title",
+        imageUri = episode.image?.path,
+        programTitle = episode.subtitle,
+        type = typeLabel,
+        duration = flowOf(DurationState.Total(episode.toDuration())),
+        hasBeenPlayed = hasBeenPlayedFlow,
+        onClick = onClick
+    )
+}

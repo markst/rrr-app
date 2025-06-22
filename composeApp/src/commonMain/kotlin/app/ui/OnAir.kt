@@ -1,62 +1,103 @@
 
+// import androidx.compose.material.icons.filled.Pause
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Icon
 import androidx.compose.material.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.theme.RRRRed
+import app.viewmodel.LiveShowState
 
 @Composable
-fun OnAir() {
+fun OnAir(state: LiveShowState) {
+    LaunchedEffect(Unit) {
+        state.start()
+    }
+
     Box(
         modifier = Modifier
+            .padding(vertical = 20.dp)
             .fillMaxWidth()
-            .height(200.dp)
+            .height(110.dp)
             .background(color = Color.RRRRed, shape = RoundedCornerShape(16.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Listen Live",
-                color = Color.White,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+            Column(
+                modifier = Modifier
+                    .weight(1f),
+                horizontalAlignment = Alignment.Start,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "ON AIR",
-                    color = Color.White,
-                    fontSize = 16.sp
+                    text = "Now Playing".uppercase(),
+                    color = Color.White.copy(alpha = 0.8f),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
                 )
-                AudioSpectrumIcon()
+
+                Spacer(modifier = Modifier.height(3.dp))
+
+                Text(
+                    text = state.title,
+                    color = Color.White,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Text(
+                    text = state.description,
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = "JVG Radio Method",
-                color = Color.White,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold // Updated to be heavier
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            PlayButton(
+                playing = true,
+                modifier = Modifier.width(45.dp),
+                onClick = state::onPlayPauseClick
             )
-            Spacer(modifier = Modifier.height(16.dp))
-            PlayButton()
         }
     }
 }
+
+//                Row(
+//                    verticalAlignment = Alignment.CenterVertically,
+//                    horizontalArrangement = Arrangement.Center
+//                ) {
+//                    Text(
+//                        text = "ON AIR",
+//                        color = Color.White,
+//                        fontSize = 16.sp
+//                    )
+//                    AudioSpectrumIcon()
+//                }
 
 @Composable
 fun AudioSpectrumIcon() {
@@ -87,20 +128,29 @@ fun AudioSpectrumIcon() {
 }
 
 @Composable
-fun PlayButton() {
+fun PlayButton(
+    playing: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    // val interactionSource = remember { MutableInteractionSource() }
+
     Box(
-        modifier = Modifier
-            .size(60.dp)
+        modifier = modifier
+            .aspectRatio(1f)
             .background(Color.White, shape = CircleShape)
-            .clickable { /* Handle play button click */ },
+            .clickable(
+                // interactionSource = interactionSource,
+                // indication = ripple(bounded = true, shape = CircleShape),
+                onClick = onClick
+            ),
         contentAlignment = Alignment.Center
     ) {
-        // You can add an icon or text for the play button here
-        Text(
-            text = "▶",
-            color = Color.RRRRed,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
+        Icon(
+            imageVector = if (playing) Icons.Filled.PlayArrow else Icons.Filled.PlayArrow,
+            contentDescription = if (playing) "Pause" else "Play",
+            tint = Color.RRRRed,
+            modifier = Modifier.size(32.dp)
         )
     }
 }

@@ -23,7 +23,7 @@ class NetworkModule {
                     prettyPrint = true
                     isLenient = true
                     ignoreUnknownKeys = true
-                    namingStrategy = JsonNamingStrategy.SnakeCase
+                    // namingStrategy = JsonNamingStrategy.SnakeCase
                 })
             }
             install(Logging) {

@@ -1,19 +1,20 @@
 package app.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class InfoResponse(
-    val title: String,
-    val nowTime: String,
-    val nowDate: String,
-    val nowZoneOffset: String,
-    val startTime: String,
-    val endTime: String,
-    val timestamp: String,
-    val hosts: String,
-    val details: String,
-    val nextTitle: String
+    @SerialName("title") val title: String,
+    @SerialName("nowTime") val nowTime: String,
+    @SerialName("nowDate") val nowDate: String,
+    @SerialName("nowZoneOffset") val nowZoneOffset: String,
+    @SerialName("startTime") val startTime: String,
+    @SerialName("endTime") val endTime: String, // "02:00"
+    @SerialName("timestamp") val timestamp: String,
+    @SerialName("hosts") val hosts: String,
+    @SerialName("details") val details: String,
+    @SerialName("nextTitle") val nextTitle: String
 )
 
 @Serializable

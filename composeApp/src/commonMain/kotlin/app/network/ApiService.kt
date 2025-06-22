@@ -73,8 +73,15 @@ class ApiService(private val client: HttpClient) {
             parameter("p", platform)
             parameter("s", if (plainText) 1 else 0)
         }
+
         return if (response.status == HttpStatusCode.OK) {
-            response.body()
+            try {
+                response.body<InfoResponse>() // Explicitly specify the type for clarity
+            } catch (e: Exception) {
+                // Catch decoding or other potential exceptions
+                println("Error: Failed to decode response body. Exception: ${e.message}")
+                null
+            }
         } else {
             println("Error: getInfo failed with status ${response.status}")
             null
@@ -162,21 +169,32 @@ class ApiService(private val client: HttpClient) {
     }
 
     /**
-     * Retrieves the real-time stream URL for a specified stream ID.
+     * Retrieves the final streaming URL for a given stream ID and platform.
      *
-     * @param id The ID of the stream.
-     * @param platform The platform of interest (default is 1).
-     * @return The [HttpResponse] containing the redirection information, or null if the request fails.
+     * The API responds with a 307 redirect to the actual stream URL. This method handles that
+     * by extracting the `Location` header from the redirect response.
+     *
+     * @param id The stream ID (typically "1" for the main RRR live stream).
+     * @param platform The platform ID (typically "1" for web; may vary for other clients).
+     * @return The redirected stream URL as a [String], or null if the request fails or the header is missing.
      */
-    suspend fun getStream(id: String, platform: Int = 1): HttpResponse? {
-        val response = client.get("https://ondemand.rrr.org.au/getstream") {
-            parameter("id", id)
-            parameter("p", platform)
-        }
-        return if (response.status == HttpStatusCode.TemporaryRedirect) {
-            response
-        } else {
-            println("Error: getStream failed with status ${response.status}")
+    suspend fun getStream(id: String, platform: Int = 1): String? {
+        return try {
+            val response = client.get("https://ondemand.rrr.org.au/getstream") {
+                parameter("id", id)
+                parameter("p", platform)
+            }
+
+            return if (response.status == HttpStatusCode.TemporaryRedirect) {
+                response.headers[HttpHeaders.Location]
+            } else {
+                println("Error: getStream failed with status ${response.status}")
+                null
+            }
+        } catch (e: RedirectResponseException) {
+            e.response.headers[HttpHeaders.Location]
+        } catch (e: Throwable) {
+            println("Error: getStream failed with status ${e.message}")
             null
         }
     }

@@ -63,13 +63,17 @@ kotlin {
             implementation(libs.koin.compose)
             implementation(libs.koin.composeVM)
 
-            implementation("dev.chrisbanes.haze:haze:0.9.0-alpha04")
+            implementation(libs.haze)
+            implementation(libs.lazyPaginationCompose)
+
+            // implementation("org.jetbrains.compose.material3:material3-icons-core:1.6.10")
 
             // TODO: Replace `navigation-compose` with `solivagant.navigation`?
             // implementation(libs.solivagant.navigation)
 
             implementation("org.jetbrains.androidx.navigation:navigation-compose:2.7.0-alpha03")
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1")
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
 
             implementation("io.coil-kt.coil3:coil-compose:3.0.0-alpha06")
             implementation("io.coil-kt.coil3:coil-network-ktor:3.0.0-alpha06")

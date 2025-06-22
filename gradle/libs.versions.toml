@@ -4,7 +4,7 @@ android-compileSdk = "35"
 android-minSdk = "24"
 android-targetSdk = "34"
 androidx-activityCompose = "1.9.3"
-compose = "1.7.0"
+compose = "1.7.3"
 composeTooling = "1.7.5"
 junit = "4.13.2"
 koin = "3.5.6"
@@ -17,6 +17,7 @@ media3Exoplayer = "1.5.0"
 coreKtx = "1.15.0"
 swiftklib = "0.6.3"
 haze = "0.9.0-alpha04"
+lazy-pagination-compose = "1.7.0"
 
 [libraries]
 androidx-media3-common = { module = "androidx.media3:media3-common", version.ref = "media3Exoplayer" }
@@ -43,6 +44,7 @@ kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+lazyPaginationCompose = { module = "io.github.ahmad-hamwi:lazy-pagination-compose", version.ref = "lazy-pagination-compose" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

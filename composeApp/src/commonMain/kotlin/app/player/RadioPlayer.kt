@@ -62,7 +62,7 @@ class RadioPlayer : ViewModel(), KoinComponent {
     }
 
     fun playItem(url: String) {
-        playItem(MediaPlayerItemItem(url))
+        playItem(MediaPlayerItemItem(title = "RRR", url = url))
     }
 
     fun playItem(mediaPlayerItem: MediaPlayerItem) {
@@ -73,10 +73,10 @@ class RadioPlayer : ViewModel(), KoinComponent {
     // val progressInSeconds: Int? get() = mediaPlayer.progress
 }
 
-class MediaPlayerItemItem(urlString: String) : MediaPlayerItem {
-    override val title: String = "rrr"
-    override val artist: String? = null
-    override val url: String = urlString
-    override val isLive: Boolean = true
+class MediaPlayerItemItem(
+    override val title: String,
+    override val artist: String? = null,
+    override val url: String,
+    override val isLive: Boolean = false,
     override val artworkUrl: String? = null
-}
+) : MediaPlayerItem
