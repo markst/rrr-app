@@ -4,6 +4,9 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,8 +28,10 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.ProvideTextStyle
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
+import androidx.compose.material.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -88,15 +93,17 @@ fun CarouselFeedModule(
         title = title,
         titleSpacing = titleSpacing,
         titleStyle = titleStyle,
-        contentPadding = contentPadding
-    ) { paddingValues ->
-        Carousel(
-            scrollState = scrollState,
-            scrollEnabled = scrollEnabled,
-            contentPadding = paddingValues,
-            itemSpacing = itemSpacing
-        ) { content() }
-    }
+        contentPadding = contentPadding,
+        content = {
+            Carousel(
+                scrollState = scrollState,
+                scrollEnabled = scrollEnabled,
+                contentPadding = contentPadding,
+                itemSpacing = itemSpacing,
+                items = content
+            )
+        }
+    )
 }
 
 @Composable
@@ -127,7 +134,6 @@ fun FeedModule(
     modifier: Modifier = Modifier,
     titleSpacing: Dp = 8.dp,
     titleStyle: TextStyle,
-    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
     content: @Composable (PaddingValues) -> Unit
 ) {
@@ -136,9 +142,9 @@ fun FeedModule(
             .semantics(mergeDescendants = true) {}
             .padding(contentPadding.vertical()),
         verticalArrangement = Arrangement.spacedBy(titleSpacing),
-        horizontalAlignment = horizontalAlignment
+        horizontalAlignment = Alignment.Start
     ) {
-        val titleAlign = when (horizontalAlignment) {
+        val titleAlign = when (Alignment.Start) {
             Alignment.CenterHorizontally -> TextAlign.Center
             Alignment.End -> TextAlign.End
             else -> TextAlign.Start
@@ -206,11 +212,16 @@ fun StandardEpisodeItem(
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(16.dp)
+    val interactionSource = remember { MutableInteractionSource() }
 
     Column(
         modifier = modifier
             .clip(shape)
-            .clickable(onClick = onClick)
+            .clickable(
+                onClick = onClick,
+                interactionSource = interactionSource,
+                indication = ripple()
+            )
             .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -263,10 +274,18 @@ fun RichEpisodeItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shape = RoundedCornerShape(16.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+
     Column(
         modifier = modifier
             .width(175.dp)
-            .clickable { onClick() }
+            .clip(shape)
+            .clickable(
+                onClick = onClick,
+                interactionSource = interactionSource,
+                indication = ripple()
+            )
             .padding(horizontal = 8.dp)
     ) {
         Text(

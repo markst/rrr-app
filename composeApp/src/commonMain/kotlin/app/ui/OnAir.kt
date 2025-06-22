@@ -1,4 +1,3 @@
-
 // import androidx.compose.material.icons.filled.Pause
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -10,8 +9,10 @@ import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -133,15 +134,15 @@ fun PlayButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    // val interactionSource = remember { MutableInteractionSource() }
+    val interactionSource = remember { MutableInteractionSource() }
 
     Box(
         modifier = modifier
             .aspectRatio(1f)
             .background(Color.White, shape = CircleShape)
             .clickable(
-                // interactionSource = interactionSource,
-                // indication = ripple(bounded = true, shape = CircleShape),
+                interactionSource = interactionSource,
+                indication = ripple(bounded = true, radius = 22.dp),
                 onClick = onClick
             ),
         contentAlignment = Alignment.Center
