@@ -3,7 +3,6 @@ package app.player
 import dev.markturnip.radioplayer.MediaPlayerItem
 import dev.markturnip.radioplayer.PlatformMediaPlayer
 import dev.markturnip.radioplayer.PlaybackState
-import io.ktor.http.Url
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,12 +10,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 class RadioPlayer(
     private val coroutineScope: CoroutineScope
 ) : KoinComponent {
-    private val mediaPlayer: PlatformMediaPlayer by inject()
+    private val mediaPlayer: PlatformMediaPlayer = PlatformMediaPlayer()
 
     private val _playbackState = MutableStateFlow(PlaybackState.STOPPED)
     val playbackState: StateFlow<PlaybackState> get() = _playbackState

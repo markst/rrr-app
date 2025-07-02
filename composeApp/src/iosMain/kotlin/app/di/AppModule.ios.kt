@@ -1,6 +1,8 @@
 package app.di
 
-import io.ktor.client.engine.HttpClientEngine
-import io.ktor.client.engine.darwin.*
+import org.koin.dsl.module
+import dev.markturnip.radioplayer.PlatformMediaPlayer
 
-//actual val defaultPlatformEngine: HttpClientEngine = Darwin.create()
+val iosModule = module {
+    single<PlatformMediaPlayer> { PlatformMediaPlayer() }
+}
