@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.navigation.NavController
 import app.common.LoadingState
 import app.model.OnDemandItem
+import app.navigation.toDetailDestination
 import app.player.MediaPlayerItemItem
 import app.player.RadioPlayer
 import app.repository.OndemandRepository
@@ -18,10 +19,10 @@ import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import kotlin.time.DurationUnit
 import kotlinx.coroutines.launch
-import kotlin.time.toDuration
 import kotlin.time.Duration
+import kotlin.time.DurationUnit
+import kotlin.time.toDuration
 
 interface OnDemandShowsState {
     val modules: LoadingState<List<EpisodeModuleState>>
@@ -41,8 +42,7 @@ class OnDemandNavigationImpl(
     private val navController: NavController
 ) : OnDemandNavigation {
     override fun navigateToDetails(item: OnDemandItem) {
-        val route = "detail/${item.id}"
-        navController.navigate(route)
+        navController.navigate(item.toDetailDestination())
     }
 }
 
@@ -70,9 +70,11 @@ class OnDemandShowsStateImpl(
             try {
                 val ondemandPage = repository.fetchOndemandItems(page = pageKey)
                 val pages = ondemandPage?.items?.mapNotNull {
-                    it.toEpisodeItemStateImpl {
-                        onPlayItem(it)
-                    }
+                    it.toEpisodeItemStateImpl(
+                        onClick = {
+                            onSelectedItem(it)
+                        }
+                    )
                 } ?: emptyList()
 
                 paginationState.appendPage(
@@ -129,22 +131,25 @@ class OnDemandShowsStateImpl(
 
     fun onPlayItem(item: OnDemandItem) {
         coroutineScope.launch {
-            val clipUrl = repository.getClip(item)
-            if (clipUrl != null) {
-                // Update UI or state with the clip URL
-                println("Clip URL: $clipUrl")
+            item.playerItem?.data?.let { episodeItem ->
+                val clipUrl = repository.getClip(episodeItem)
+                if (clipUrl != null && item.id != null) {
+                    // Update UI or state with the clip URL
+                    println("Clip URL: $clipUrl")
 
-                val detailsUrl = item.path?.let { "https://www.rrr.org.au$it" }
-                val mediaItem = MediaPlayerItemItem(
-                    title = item.playerItem?.data?.title ?: "RRR",
-                    artist = item.playerItem?.data?.subtitle,
-                    url = clipUrl,
-                    artworkUrl = item.previewImageUrl,
-                    detailsUrl = detailsUrl
-                )
-                mediaPlayer.playItem(mediaItem)
-            } else {
-                println("Failed to get clip URL ${item.id}")
+                    val detailsUrl = item.path?.let { "https://www.rrr.org.au$it" }
+                    val mediaItem = MediaPlayerItemItem(
+                        id = item.id.toString(),
+                        title = item.playerItem?.data?.title ?: "RRR",
+                        artist = item.playerItem?.data?.subtitle,
+                        url = clipUrl,
+                        artworkUrl = item.previewImageUrl,
+                        detailsUrl = detailsUrl
+                    )
+                    mediaPlayer.playItem(mediaItem)
+                } else {
+                    println("Failed to get clip URL ${item.id}")
+                }
             }
         }
     }

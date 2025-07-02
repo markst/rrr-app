@@ -21,22 +21,49 @@ class OndemandRepository(private val apiService: ApiService) {
     }
 
     /**
-     * Retrieves the URL of a clip for the given [OnDemandItem].
+     * Retrieves the URL of a clip for the given [OnDemandItem.PlayerItem.EpisodeItem].
      *
-     * @param item The [OnDemandItem] containing the necessary details.
+     * @param episodeItem The [OnDemandItem.PlayerItem.EpisodeItem] containing the necessary details.
      * @return The URL of the clip, or null if the request fails.
      */
-    suspend fun getClip(item: OnDemandItem): String? {
+    suspend fun getClip(episodeItem: OnDemandItem.PlayerItem.EpisodeItem): String? {
         return try {
             // First, check if audio_file is available (for audio archives)
-            item.playerItem?.data?.audioFile?.path?.let { audioFilePath ->
+            episodeItem.audioFile?.path?.let { audioFilePath ->
                 return audioFilePath
             }
 
             // Fall back to timestamp-based clip URL (for clips)
-            item.playerItem?.data?.timestamp?.let { timestamp ->
+            episodeItem.timestamp?.let { timestamp ->
                 apiService.getClip(
                     startTime = timestamp,
+                    mode = "r"
+                )
+            }
+        } catch (cause: Throwable) {
+            println("Error fetching clip URL: ${cause.message}")
+            null
+        }
+    }
+
+    /**
+     * Retrieves the URL of a clip using individual parameters.
+     *
+     * @param audioFilePath The audio file path if available.
+     * @param timestamp The timestamp if available.
+     * @return The URL of the clip, or null if the request fails.
+     */
+    suspend fun getClip(audioFilePath: String?, timestamp: String?): String? {
+        return try {
+            // First, check if audio_file is available (for audio archives)
+            audioFilePath?.let { path ->
+                return path
+            }
+
+            // Fall back to timestamp-based clip URL (for clips)
+            timestamp?.let { ts ->
+                apiService.getClip(
+                    startTime = ts,
                     mode = "r"
                 )
             }

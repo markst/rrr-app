@@ -8,6 +8,7 @@ import app.repository.OnAirRepository
 import app.repository.OndemandRepository
 import app.ui.PlayerViewModel
 import app.ui.PlayerViewStateImpl
+import app.viewmodel.DetailViewModel
 import app.viewmodel.OnDemandNavigationImpl
 import app.viewmodel.OnDemandShowsStateImpl
 import app.viewmodel.OndemandViewModel
@@ -53,6 +54,14 @@ val appModule = module {
                 coroutineScope = parameters.get(),
                 mediaPlayer = get()
             )
+        )
+    }
+
+    viewModel<DetailViewModel> { parameters ->
+        DetailViewModel(
+            repository = get(),
+            mediaPlayer = get(),
+            coroutineScope = parameters.get()
         )
     }
 }

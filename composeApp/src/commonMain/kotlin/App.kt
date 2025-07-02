@@ -15,13 +15,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -34,10 +28,15 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import app.navigation.DetailDestination
+import app.navigation.OnDemandList
+import app.ui.DetailScreen
 import app.ui.OnDemandShowsScreen
 import app.ui.PlayerView
 import app.ui.PlayerViewModel
 import app.ui.StandardEpisodeItem
+import app.viewmodel.DetailViewModel
 import app.viewmodel.LiveShowState
 import app.viewmodel.LiveShowViewModel
 import app.viewmodel.OnDemandShowsState
@@ -99,7 +98,6 @@ fun App() {
             miniHandler = handler,
             state = playerViewModel
         )
-
     }
 }
 
@@ -111,37 +109,46 @@ fun Navigation(
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = "ondemandList",
+        startDestination = OnDemandList,
         modifier = modifier,
         enterTransition = {
-            slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, spring(
-                dampingRatio = 0.9f,
-                stiffness = Spring.StiffnessMedium,
-            ))
+            slideIntoContainer(
+                AnimatedContentTransitionScope.SlideDirection.Start, spring(
+                    dampingRatio = 0.9f,
+                    stiffness = Spring.StiffnessMedium,
+                )
+            )
         },
         exitTransition = {
-            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, spring(
-                dampingRatio = 0.9f,
-                stiffness = Spring.StiffnessMedium,
-            ))
+            slideOutOfContainer(
+                AnimatedContentTransitionScope.SlideDirection.Start, spring(
+                    dampingRatio = 0.9f,
+                    stiffness = Spring.StiffnessMedium,
+                )
+            )
         },
         popEnterTransition = {
-            slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, spring(
-                dampingRatio = 0.9f,
-                stiffness = Spring.StiffnessMedium,
-            )
+            slideIntoContainer(
+                AnimatedContentTransitionScope.SlideDirection.End, spring(
+                    dampingRatio = 0.9f,
+                    stiffness = Spring.StiffnessMedium,
+                )
             )
         },
         popExitTransition = {
-            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, spring(
-                dampingRatio = 0.9f,
-                stiffness = Spring.StiffnessMedium,
-            ))
+            slideOutOfContainer(
+                AnimatedContentTransitionScope.SlideDirection.End, spring(
+                    dampingRatio = 0.9f,
+                    stiffness = Spring.StiffnessMedium,
+                )
+            )
         }
     ) {
-        composable("ondemandList") { entry ->
-            val liveShowState: LiveShowViewModel = koinViewModel { parametersOf(entry.lifecycleScope) }
-            val onDemandShowsState: OndemandViewModel = koinViewModel { parametersOf(entry.lifecycleScope, navController) }
+        composable<OnDemandList> { entry ->
+            val liveShowState: LiveShowViewModel =
+                koinViewModel { parametersOf(entry.lifecycleScope) }
+            val onDemandShowsState: OndemandViewModel =
+                koinViewModel { parametersOf(entry.lifecycleScope, navController) }
 
 //            OndemandList(
 //                liveShowState = liveShowState,
@@ -152,9 +159,12 @@ fun Navigation(
                 onDemandShowsState = onDemandShowsState
             )
         }
-        composable("detail/{itemId}") { backStackEntry ->
-            val itemId = backStackEntry.arguments?.getString("itemId")
-            DetailScreen(navController, itemId)
+        composable<DetailDestination> { backStackEntry ->
+            val destination = backStackEntry.toRoute<DetailDestination>()
+            val detailViewModel: DetailViewModel =
+                koinViewModel { parametersOf(backStackEntry.lifecycleScope) }
+            val detailState = detailViewModel.createDetailState(destination)
+            DetailScreen(navController, detailState)
         }
     }
 }
@@ -200,17 +210,18 @@ fun PaginatedList(
             CircularProgressIndicator()
         },
         firstPageErrorIndicator = { e ->
-            Text("First Page")
+            Text("First Page Error", color = Color.Black)
         },
         newPageErrorIndicator = { e ->
-            Text("New Page Error")
+            Text("New Page Error", color = Color.Black)
         },
         firstPageEmptyIndicator = {
-            Text("First Page Empty")
+            Text("No Items Found", color = Color.Black)
         },
         newPageEmptyIndicator = {
-            Text("New Page Empty")
+            Text("No More Items", color = Color.Black)
         },
+        modifier = modifier.background(Color.White),
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 120.dp),
         content = {
             val items = onDemandShowsState.paginationState.allItems!!
@@ -223,42 +234,4 @@ fun PaginatedList(
             }
         }
     )
-}
-
-@Composable
-fun DetailScreen(navController: NavController, itemId: String?) {
-    // Use a Box to set the background color and contain the content
-    Box(
-        modifier = Modifier
-            .fillMaxSize() // Make the Box fill the entire screen
-            .background(color = Color.DarkGray) // Set the background color to dark grey
-            .padding(16.dp) // Add padding to the content
-    ) {
-        // Use a Column to organize the title and detail description vertically
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            TopAppBar(
-                title = { Text("Detail Screen") },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-            // Title view
-            Text(
-                text = "Item Details",
-                style = MaterialTheme.typography.h5,
-                color = Color.White, // Set text color to white for better contrast
-                modifier = Modifier.padding(bottom = 8.dp) // Add space between the title and detail description
-            )
-            // Detail description
-            Text(
-                text = "Detail Screen for itemId: $itemId",
-                style = MaterialTheme.typography.body1,
-                color = Color.White // Set text color to white for better contrast
-            )
-        }
-    }
 }

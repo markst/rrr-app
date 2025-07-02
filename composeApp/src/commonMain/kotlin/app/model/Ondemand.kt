@@ -17,6 +17,7 @@ data class OnDemandItem(
     @SerialName("id") val id: Int?,
     @SerialName("type_label") val typeLabel: String?,
     @SerialName("path") val path: String?,
+    @SerialName("display_color") val displayColor: String?,
     @SerialName("preview_image_url") val previewImageUrl: String?,
     @SerialName("player_item") val playerItem: PlayerItem?
 ) {

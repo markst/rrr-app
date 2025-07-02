@@ -84,7 +84,7 @@ class RadioPlayer(
     }
 
     fun playItem(url: String) {
-        playItem(MediaPlayerItemItem(title = "RRR", url = url, isLive = true))
+        playItem(MediaPlayerItemItem(title = "RRR", url = url, isLive = true, id = "live"))
     }
 
     fun playItem(mediaPlayerItem: MediaPlayerItem) {
@@ -94,6 +94,7 @@ class RadioPlayer(
 }
 
 class MediaPlayerItemItem(
+    override val id: String,
     override val title: String,
     override val artist: String? = null,
     override val url: String,
