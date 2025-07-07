@@ -33,7 +33,6 @@ fun OnAir(state: LiveShowState) {
         modifier = Modifier
             .padding(vertical = 20.dp)
             .fillMaxWidth()
-            .height(110.dp)
             .background(color = Color.RRRRed, shape = RoundedCornerShape(16.dp)),
         contentAlignment = Alignment.Center
     ) {
