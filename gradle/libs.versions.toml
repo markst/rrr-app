@@ -1,9 +1,9 @@
 [versions]
 # Core Platform
-agp = "8.6.1"
-android-compileSdk = "35"
+agp = "8.9.3"
+android-compileSdk = "36"
 android-minSdk = "24"
-android-targetSdk = "35"
+android-targetSdk = "36"
 kotlin = "2.2.0"
 kotlinx = "1.10.2"
 activityKtx = "1.10.1"
@@ -17,7 +17,7 @@ koinComposeMultiplatform = "4.1.0"
 compose = "1.8.2"
 composeTooling = "1.8.3"
 androidx-activityCompose = "1.10.1"
-navigationCompose = "2.9.+"
+navigationCompose = "2.+"
 
 # Networking
 ktor = "3.2.0"
@@ -72,7 +72,7 @@ androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", versi
 androidx-media3-exoplayer-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "media3Exoplayer" }
 
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
-coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor", version.ref = "coilCompose" }
+coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coilCompose" }
 
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
