@@ -55,7 +55,7 @@ class ApiService(private val client: HttpClient) {
             response.body()
         } else {
             println("Error: fetchOndemandItems failed with status ${response.status}")
-            null
+            null // TODO: Throw?
         }
     }
 

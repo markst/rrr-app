@@ -16,7 +16,7 @@ class OndemandRepository(private val apiService: ApiService) {
             apiService.fetchOndemandItems(page = page)
         } catch (cause: Throwable) {
             println("Error fetching on-demand items: ${cause.message}")
-            null
+            throw cause
         }
     }
 
