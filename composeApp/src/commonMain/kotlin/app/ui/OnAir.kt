@@ -71,7 +71,6 @@ fun OnAir(state: LiveShowState) {
                     color = Color.White,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Normal,
-                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }

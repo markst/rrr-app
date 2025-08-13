@@ -7,14 +7,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -24,13 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import app.navigation.DetailDestination
 import app.navigation.OnDemandList
+import app.theme.RRRRed
+import app.theme.darkGray
 import app.ui.DetailScreen
 import app.ui.OnDemandShowsScreen
 import app.ui.PlayerView
@@ -41,7 +47,9 @@ import app.viewmodel.LiveShowState
 import app.viewmodel.LiveShowViewModel
 import app.viewmodel.OnDemandShowsState
 import app.viewmodel.OndemandViewModel
+import dev.chrisbanes.haze.HazeDefaults
 import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -68,7 +76,7 @@ fun App() {
     val handler = remember { MinimizableHandler(scope, settings) }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize(),
         contentAlignment = Alignment.BottomCenter
     ) {
@@ -80,7 +88,7 @@ fun App() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Red.copy(alpha = handler.transparency))
+                .background(Color.darkGray.copy(alpha = handler.transparency * 0.3f))
         )
 
         PlayerView(
@@ -90,9 +98,10 @@ fun App() {
                 .hazeEffect(
                     state = hazeState,
                     style = HazeStyle(
-                        blurRadius = 18.dp,
-                        backgroundColor = Color.Gray.copy(0.6f),
-                        tint = null
+                        backgroundColor = Color.Black,
+                        tints = listOf(HazeTint(Color.darkGray.copy(alpha = 0.6f))),
+                        blurRadius = 8.dp,
+                        noiseFactor = HazeDefaults.noiseFactor,
                     )
                 ),
             miniHandler = handler,
@@ -226,8 +235,12 @@ fun PaginatedList(
         content = {
             val items = onDemandShowsState.paginationState.allItems!!
             item(span = { GridItemSpan(maxLineSpan) }) {
-                OnAir(state = liveShowState)
-                Spacer(modifier = Modifier.height(20.dp))
+                Column(
+                    modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)
+                ) {
+                    OnAir(state = liveShowState)
+                    Spacer(modifier = Modifier.height(20.dp))
+                }
             }
             itemsIndexed(items) { _, item ->
                 StandardEpisodeItem(state = item, onClick = item.onClick)

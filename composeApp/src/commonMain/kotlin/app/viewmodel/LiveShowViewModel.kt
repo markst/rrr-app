@@ -11,6 +11,8 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.*
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 /**
  * A state for the [LiveShowScreen] that holds the relevant properties.
@@ -41,6 +43,10 @@ interface LiveShowState {
      * Toggling the playback status.
      */
     fun onPlayPauseClick()
+
+    /**
+     * Starts the playback
+     */
     fun start()
 }
 
@@ -83,6 +89,7 @@ class LiveShowStateImpl(
         }
     }
 
+    @OptIn(ExperimentalTime::class)
     override fun start() {
         coroutineScope.launch {
             val showInfo = repository.getCurrentShowInfo()
@@ -96,16 +103,17 @@ class LiveShowStateImpl(
         }
     }
 
+    @OptIn(ExperimentalTime::class)
     fun nextOccurrenceOf(timeString: String, zone: TimeZone = TimeZone.currentSystemDefault()): Instant {
         val parts = timeString.split(":").map { it.toInt() }
         val hour = parts[0]
         val minute = parts[1]
 
-        val now = Clock.System.now().toLocalDateTime(zone)
+        val now = kotlin.time.Clock.System.now().toLocalDateTime(zone)
         val todayAtTime = LocalDateTime(
             year = now.year,
-            monthNumber = now.monthNumber,
-            dayOfMonth = now.dayOfMonth,
+            month = now.month.number,
+            day = now.day,
             hour = hour,
             minute = minute,
             second = 0,
@@ -113,15 +121,15 @@ class LiveShowStateImpl(
         )
 
         val todayAtInstant = todayAtTime.toInstant(zone)
-        return if (todayAtInstant > Clock.System.now()) {
+        return if (todayAtInstant > kotlin.time.Clock.System.now()) {
             todayAtInstant
         } else {
             // add one day
             val tomorrow = now.date.plus(1, DateTimeUnit.DAY)
             LocalDateTime(
                 year = tomorrow.year,
-                monthNumber = tomorrow.monthNumber,
-                dayOfMonth = tomorrow.dayOfMonth,
+                month = tomorrow.month.number,
+                day = tomorrow.day,
                 hour = hour,
                 minute = minute,
                 second = 0,
