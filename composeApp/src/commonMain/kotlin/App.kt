@@ -63,6 +63,19 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun App() {
+    MaterialTheme {
+        Scaffold(
+            contentWindowInsets = WindowInsets(0, 0, 0, 0)
+        ) { _ ->
+            MainContent()
+        }
+    }
+}
+
+@Composable
+fun MainContent(
+    modifier: Modifier = Modifier
+) {
     val scope = rememberCoroutineScope()
     val hazeState = rememberHazeState()
     val playerViewModel: PlayerViewModel = koinViewModel()
