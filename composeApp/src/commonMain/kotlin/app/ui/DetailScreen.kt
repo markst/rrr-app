@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -47,17 +51,21 @@ private fun DetailContent(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        // Top App Bar
-        TopAppBar(
-            title = { Text("Details") },
-            navigationIcon = {
-                IconButton(onClick = onBackClick) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                }
-            },
-            backgroundColor = Color(0xFF2A2A2A),
-            contentColor = Color.White
-        )
+        // Top App Bar with Safe Area Padding
+        Column(
+            modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)
+        ) {
+            TopAppBar(
+                title = { Text("Details") },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                backgroundColor = Color(0xFF2A2A2A),
+                contentColor = Color.White
+            )
+        }
 
         Column(
             modifier = Modifier
@@ -170,16 +178,20 @@ private fun ErrorContent(onBackClick: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        TopAppBar(
-            title = { Text("Error") },
-            navigationIcon = {
-                IconButton(onClick = onBackClick) {
-                    Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                }
-            },
-            backgroundColor = Color(0xFF2A2A2A),
-            contentColor = Color.White
-        )
+        Column(
+            modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars)
+        ) {
+            TopAppBar(
+                title = { Text("Error") },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                backgroundColor = Color(0xFF2A2A2A),
+                contentColor = Color.White
+            )
+        }
 
         Spacer(modifier = Modifier.weight(1f))
 

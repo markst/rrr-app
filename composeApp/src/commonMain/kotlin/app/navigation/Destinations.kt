@@ -1,6 +1,8 @@
 package app.navigation
 
+import Platform
 import app.model.OnDemandItem
+import getPlatform
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -25,7 +27,7 @@ fun OnDemandItem.toDetailDestination(): DetailDestination {
         itemId = this.id ?: 0,
         title = this.playerItem?.data?.title ?: "No Title",
         subtitle = this.playerItem?.data?.subtitle,
-        imageUrl = this.previewImageUrl,
+        imageUrl = this.previewImageUrl?.let { if (getPlatform().iOS && it.length > 135) null else it }, // CMP-7180
         typeLabel = this.typeLabel,
         displayColor = this.displayColor,
         duration = this.playerItem?.data?.duration,
