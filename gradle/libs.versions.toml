@@ -14,33 +14,32 @@ koin = "4.1.0"
 koinComposeMultiplatform = "4.1.0"
 
 # UI & Compose
-compose = "1.8.2"
-composeTooling = "1.8.3"
+compose = "1.9.0-beta01"
 androidx-activityCompose = "1.10.1"
 navigationCompose = "2.+"
 
 # Networking
-ktor = "3.2.0"
+ktor = "3.2.3"
 
 # Media
-media3Exoplayer = "1.7.1"
+media3Exoplayer = "1.8.0"
 
 # Image Loading
 coilCompose = "3.+"
 
 # Serialization & DateTime
-kotlinxDatetime = "0.6.2"
-kotlinxSerializationJson = "1.8.1"
+kotlinxDatetime = "0.7.1"
+kotlinxSerializationJson = "1.9.0"
 
 # UI Effects & Utilities
-haze = "1.6.4"
+haze = "1.6.9"
 lazy-pagination-compose = "1.7.0"
 
 # Testing
 junit = "4.13.2"
 
 # Build Tools
-swiftklib = "0.6.3"
+spmForKmp = "1.0.0-Beta03"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }
@@ -55,8 +54,8 @@ koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose", versi
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koinComposeMultiplatform"}
 koin-composeVM = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koinComposeMultiplatform" }
 
-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "composeTooling" }
-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "composeTooling" }
+compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "compose" }
+compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
@@ -88,4 +87,4 @@ androidLibrary = { id = "com.android.library", version.ref = "agp" }
 jetbrainsCompose = { id = "org.jetbrains.compose", version.ref = "compose" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-swiftklib = { id = "io.github.ttypic.swiftklib", version.ref = "swiftklib" }
+spmForKmp = { id = "io.github.frankois944.spmForKmp", version.ref = "spmForKmp" }
