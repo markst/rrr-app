@@ -6,6 +6,9 @@ import app.network.ApiService
 
 class OndemandRepository(private val apiService: ApiService) {
 
+    // In-memory cache of items keyed by id so we can look them up later without refetching
+    private val itemCacheById: MutableMap<Int, OnDemandItem> = mutableMapOf()
+
     /**
      * Fetches the on-demand items.
      *
@@ -13,7 +16,9 @@ class OndemandRepository(private val apiService: ApiService) {
      */
     suspend fun fetchOndemandItems(page: Int = 0): Ondemand? {
         return try {
-            apiService.fetchOndemandItems(page = page)
+            apiService.fetchOndemandItems(page = page)?.also { response ->
+                cacheItems(response.items)
+            }
         } catch (cause: Throwable) {
             println("Error fetching on-demand items: ${cause.message}")
             throw cause
@@ -72,4 +77,21 @@ class OndemandRepository(private val apiService: ApiService) {
             null
         }
     }
+
+    /**
+     * Store/merge items into the cache. Only items with a non-null id are cached.
+     */
+    private fun cacheItems(items: List<OnDemandItem>) {
+        items.forEach { item ->
+            val id = item.id
+            if (id != null) {
+                itemCacheById[id] = item
+            }
+        }
+    }
+
+    /**
+     * Retrieve a cached item by id, if present.
+     */
+    fun getItemById(id: Int): OnDemandItem? = itemCacheById[id]
 }

@@ -5,6 +5,7 @@ import app.navigation.DetailDestination
 import app.player.MediaPlayerItemItem
 import app.player.RadioPlayer
 import app.repository.OndemandRepository
+import app.model.OnDemandItem
 import dev.markturnip.radioplayer.PlaybackState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
@@ -25,23 +26,30 @@ interface DetailScreenState {
 }
 
 class DetailScreenStateImpl(
-    private val destination: DetailDestination,
+    private val item: OnDemandItem,
     private val repository: OndemandRepository,
     private val mediaPlayer: RadioPlayer,
     private val coroutineScope: CoroutineScope
 ) : DetailScreenState {
 
-    override val title: String get() = destination.title
-    override val subtitle: String? get() = destination.subtitle
-    override val imageUrl: String? get() = destination.imageUrl
-    override val typeLabel: String? get() = destination.typeLabel
-    override val displayColor: String? get() = destination.displayColor
-    override val duration: Float? get() = destination.duration
+    override val title: String
+        get() = item.playerItem?.data?.title ?: "No Title"
+    override val subtitle: String?
+        get() = item.playerItem?.data?.subtitle
+    override val imageUrl: String?
+        get() = item.previewImageUrl ?: item.playerItem?.data?.image?.path
+    override val typeLabel: String?
+        get() = item.typeLabel
+    override val displayColor: String?
+        get() = item.displayColor
+    override val duration: Float?
+        get() = item.playerItem?.data?.duration
+
+    private val itemId: Int get() = item.id ?: 0
 
     private val isCurrentMediaItem: StateFlow<Boolean> =
         mediaPlayer.currentMediaItem.map { currentItem ->
-            currentItem is MediaPlayerItemItem &&
-                    (currentItem as MediaPlayerItemItem).id == destination.itemId.toString()
+            (currentItem as? MediaPlayerItemItem)?.id == itemId.toString()
         }.stateIn(
             scope = coroutineScope,
             started = kotlinx.coroutines.flow.SharingStarted.Lazily,
@@ -62,18 +70,16 @@ class DetailScreenStateImpl(
     override fun onPlayClick() {
         coroutineScope.launch {
             try {
-                val clipUrl = repository.getClip(
-                    audioFilePath = destination.audioFilePath,
-                    timestamp = destination.timestamp
-                )
+                val episodeItem = item.playerItem?.data
+                val clipUrl = episodeItem?.let { repository.getClip(it) }
                 if (clipUrl != null) {
-                    val detailsUrl = destination.path?.let { "https://www.rrr.org.au$it" }
+                    val detailsUrl = item.path?.let { "https://www.rrr.org.au$it" }
                     val mediaItem = MediaPlayerItemItem(
-                        id = destination.itemId.toString(),
-                        title = destination.title,
-                        artist = destination.subtitle,
+                        id = itemId.toString(),
+                        title = title,
+                        artist = subtitle,
                         url = clipUrl,
-                        artworkUrl = destination.imageUrl,
+                        artworkUrl = imageUrl,
                         detailsUrl = detailsUrl
                     )
                     mediaPlayer.playItem(mediaItem)
@@ -85,6 +91,30 @@ class DetailScreenStateImpl(
     }
 }
 
+class NotFoundDetailScreenState(
+    private val destination: DetailDestination,
+    private val mediaPlayer: RadioPlayer,
+    private val coroutineScope: CoroutineScope
+) : DetailScreenState {
+    override val title: String = "Item not found"
+    override val subtitle: String? = null
+    override val imageUrl: String? = null
+    override val typeLabel: String? = null
+    override val displayColor: String? = null
+    override val duration: Float? = null
+
+    override val playbackState: StateFlow<PlaybackState> = mediaPlayer.playbackState
+        .map { PlaybackState.STOPPED }
+        .stateIn(
+            scope = coroutineScope,
+            started = kotlinx.coroutines.flow.SharingStarted.Lazily,
+            initialValue = PlaybackState.STOPPED
+        )
+
+    override fun onPlayClick() { /* no-op */
+    }
+}
+
 class DetailViewModel(
     private val repository: OndemandRepository,
     private val mediaPlayer: RadioPlayer,
@@ -92,11 +122,20 @@ class DetailViewModel(
 ) : ViewModel() {
 
     fun createDetailState(destination: DetailDestination): DetailScreenState {
-        return DetailScreenStateImpl(
-            destination = destination,
-            repository = repository,
-            mediaPlayer = mediaPlayer,
-            coroutineScope = coroutineScope
-        )
+        val item = repository.getItemById(destination.itemId)
+        return if (item != null) {
+            DetailScreenStateImpl(
+                item = item,
+                repository = repository,
+                mediaPlayer = mediaPlayer,
+                coroutineScope = coroutineScope
+            )
+        } else {
+            NotFoundDetailScreenState(
+                destination = destination,
+                mediaPlayer = mediaPlayer,
+                coroutineScope = coroutineScope
+            )
+        }
     }
 }
