@@ -14,7 +14,7 @@ koin = "4.1.0"
 koinComposeMultiplatform = "4.1.0"
 
 # UI & Compose
-compose = "1.9.0-beta01"
+compose = "1.9.0-beta03"
 androidx-activityCompose = "1.10.1"
 navigationCompose = "2.+"
 
