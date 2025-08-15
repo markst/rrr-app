@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -226,10 +227,10 @@ fun PaginatedList(
         paginationState = onDemandShowsState.paginationState,
         columns = GridCells.Adaptive(120.dp),
         firstPageProgressIndicator = {
-            CircularProgressIndicator()
+            PaginatedLoadingIndicator()
         },
         newPageProgressIndicator = {
-            CircularProgressIndicator()
+            PaginatedLoadingIndicator()
         },
         firstPageErrorIndicator = { e ->
             Text("First Page Error", color = Color.Black)
@@ -260,4 +261,22 @@ fun PaginatedList(
             }
         }
     )
+}
+
+@Composable
+fun PaginatedLoadingIndicator(
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(24.dp),
+            strokeWidth = 2.dp,
+            color = Color.RRRRed
+        )
+    }
 }
