@@ -104,11 +104,11 @@ class OnDemandShowsStateImpl(
                             items = ondemand.items.mapIndexedNotNull { _, item ->
                                 item.toEpisodeItemStateImpl(
                                     onClick = {
-                                        if (index == 0) {
+//                                        if (index == 0) {
                                             onSelectedItem(item)
-                                        } else {
-                                            onPlayItem(item)
-                                        }
+//                                        } else {
+//                                            onPlayItem(item)
+//                                        }
                                     }
                                 )
                             }
@@ -167,7 +167,7 @@ data class EpisodeItemStateImpl(
     override val type: String?,
     override val duration: Flow<DurationState>,
     override val hasBeenPlayed: Flow<Boolean>,
-    override val onClick: () -> Unit
+//    override val onClick: () -> Unit
 ) : EpisodeItemState
 
 fun OnDemandItem.PlayerItem.EpisodeItem.toDuration(): Duration? {
@@ -186,6 +186,6 @@ fun OnDemandItem.toEpisodeItemStateImpl(
         type = typeLabel,
         duration = flowOf(DurationState.Total(episode.toDuration())),
         hasBeenPlayed = hasBeenPlayedFlow,
-        onClick = onClick
+//        onClick = onClick
     )
 }

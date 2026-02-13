@@ -10,12 +10,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import app.common.LoadingState
 import app.theme.RRRRed
 import app.viewmodel.OnDemandShowsState
+import toDetailDestination
 
 @Composable
-fun OnDemandShowsScreen(state: OnDemandShowsState) {
+fun OnDemandShowsScreen(
+    state: OnDemandShowsState,
+    navController: NavController,
+) {
     when (state.modules) {
         is LoadingState.Loading -> {
             LoadingScreen()
@@ -33,7 +38,10 @@ fun OnDemandShowsScreen(state: OnDemandShowsState) {
                 modules.forEach {
                     EpisodeModule(
                         modifier = Modifier.padding(vertical = 16.dp),
-                        state = it
+                        state = it,
+                        onClick = { episode ->
+                            navController.navigate(episode.toDetailDestination())
+                        }
                     )
                 }
             }

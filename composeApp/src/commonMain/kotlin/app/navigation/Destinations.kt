@@ -1,6 +1,7 @@
 package app.navigation
 
 import app.model.OnDemandItem
+import app.ui.EpisodeItemState
 import kotlinx.serialization.Serializable
 
 @Serializable

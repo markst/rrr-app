@@ -60,6 +60,7 @@ import kotlin.time.toDuration
 fun EpisodeModule(
     state: EpisodeModuleState,
     modifier: Modifier = Modifier,
+    onClick: (EpisodeItemState) -> Unit,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp)
 ) {
     CarouselFeedModule(
@@ -70,8 +71,8 @@ fun EpisodeModule(
     ) {
         state.items.forEach { episodeState ->
             when (state.episodeItemType) {
-                EpisodeItemType.Standard -> StandardEpisodeItem(state = episodeState, onClick = episodeState.onClick)
-                EpisodeItemType.Rich -> RichEpisodeItem(state = episodeState, onClick = episodeState.onClick)
+                EpisodeItemType.Standard -> StandardEpisodeItem(state = episodeState, onClick = { onClick(episodeState) }) //, onClick = episodeState.onClick)
+                EpisodeItemType.Rich -> RichEpisodeItem(state = episodeState, onClick = { onClick(episodeState) }) //, onClick = episodeState.onClick)
             }
         }
     }
@@ -184,6 +185,7 @@ interface EpisodeItemState {
     val type: String?
     val duration: Flow<DurationState>
     val hasBeenPlayed: Flow<Boolean>
+
     val onClick: () -> Unit
 }
 
@@ -324,28 +326,28 @@ fun ShowTypePill(label: String?, modifier: Modifier = Modifier) {
     )
 }
 
-// @Preview
-@Composable
-private fun EpisodeModulePreview() = MaterialTheme {
-    Surface {
-        EpisodeModule(
-            modifier = Modifier.padding(vertical = 16.dp),
-            state = EpisodeModuleState(
-                identifier = "episode-identifier",
-                title = "Episode Collection",
-                episodeItemType = EpisodeItemType.Standard,
-                items = List(10) {
-                    EpisodeItemStateImpl(
-                        title = "Episode Title that is really long and will get truncated at 3 lines, surely this time",
-                        imageUri = null,
-                        type = "Audio Archive",
-                        programTitle = "Program Title",
-                        duration = flowOf(DurationState.Total(65.toDuration(unit = DurationUnit.SECONDS))),
-                        hasBeenPlayed = flowOf(false),
-                        onClick = {}
-                    )
-                }
-            )
-        )
-    }
-}
+//// @Preview
+//@Composable
+//private fun EpisodeModulePreview() = MaterialTheme {
+//    Surface {
+//        EpisodeModule(
+//            modifier = Modifier.padding(vertical = 16.dp),
+//            state = EpisodeModuleState(
+//                identifier = "episode-identifier",
+//                title = "Episode Collection",
+//                episodeItemType = EpisodeItemType.Standard,
+//                items = List(10) {
+//                    EpisodeItemStateImpl(
+//                        title = "Episode Title that is really long and will get truncated at 3 lines, surely this time",
+//                        imageUri = null,
+//                        type = "Audio Archive",
+//                        programTitle = "Program Title",
+//                        duration = flowOf(DurationState.Total(65.toDuration(unit = DurationUnit.SECONDS))),
+//                        hasBeenPlayed = flowOf(false),
+////                        onClick = {}
+//                    )
+//                }
+//            )
+//        )
+//    }
+//}

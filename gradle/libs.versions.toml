@@ -1,22 +1,22 @@
 [versions]
 # Core Platform
-agp = "8.9.3"
+agp = "8.11.2"
 android-compileSdk = "36"
 android-minSdk = "24"
 android-targetSdk = "36"
-kotlin = "2.2.0"
+kotlin = "2.2.21"
 kotlinx = "1.10.2"
-activityKtx = "1.10.1"
-coreKtx = "1.16.0"
+activityKtx = "1.11.0"
+coreKtx = "1.17.0"
 
 # Dependency Injection
-koin = "4.1.0"
-koinComposeMultiplatform = "4.1.0"
+koin = "4.1.1"
+koinComposeMultiplatform = "4.1.1"
 
 # UI & Compose
-compose = "1.9.0-beta01"
+compose = "1.9.3"
 androidx-activityCompose = "1.10.1"
-navigationCompose = "2.+"
+navigationCompose = "2.9.1"
 
 # Networking
 ktor = "3.2.3"
@@ -29,7 +29,7 @@ coilCompose = "3.+"
 
 # Serialization & DateTime
 kotlinxDatetime = "0.7.1"
-kotlinxSerializationJson = "1.9.0"
+kotlinxSerializationJson = "1.7.3"
 
 # UI Effects & Utilities
 haze = "1.6.9"
@@ -57,6 +57,7 @@ koin-composeVM = { module = "io.insert-koin:koin-compose-viewmodel", version.ref
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "compose" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
+#navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "androidx-navigation" }
 
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
