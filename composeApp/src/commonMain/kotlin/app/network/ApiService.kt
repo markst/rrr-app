@@ -1,25 +1,12 @@
 package app.network
 
-import io.ktor.client.*
-import io.ktor.client.call.*
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
-
 import app.model.Ondemand
 import app.model.*
-
 import io.ktor.client.*
 import io.ktor.client.call.*
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
-
-import io.ktor.client.*
-import io.ktor.client.call.*
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
 import io.ktor.client.plugins.*
+import io.ktor.client.request.*
+import io.ktor.client.statement.*
 import io.ktor.http.*
 
 // TODO: Add https://www.rrr.org.au/platforms.json
@@ -139,12 +126,6 @@ class ApiService(private val client: HttpClient) {
         diagnostics: Boolean = false,
         bandwidth: String = "h"
     ): String? {
-//        val noRedirectClient = client.config {
-//            install(HttpRedirect) {
-//                allowHttpsDowngrade = false
-//                followRedirects = false
-//            }
-//        }
         return try {
             val response = client.get("https://ondemand.rrr.org.au/getclip") {
                 parameter("s", startTime)
