@@ -1,4 +1,3 @@
-// import androidx.compose.material.icons.filled.Pause
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -86,18 +85,6 @@ fun OnAir(state: LiveShowState) {
     }
 }
 
-//                Row(
-//                    verticalAlignment = Alignment.CenterVertically,
-//                    horizontalArrangement = Arrangement.Center
-//                ) {
-//                    Text(
-//                        text = "ON AIR",
-//                        color = Color.White,
-//                        fontSize = 16.sp
-//                    )
-//                    AudioSpectrumIcon()
-//                }
-
 @Composable
 fun AudioSpectrumIcon() {
     Row(
@@ -146,7 +133,7 @@ fun PlayButton(
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = if (playing) Icons.Filled.PlayArrow else Icons.Filled.PlayArrow,
+            imageVector = Icons.Filled.PlayArrow,
             contentDescription = if (playing) "Pause" else "Play",
             tint = Color.RRRRed,
             modifier = Modifier.size(32.dp)
