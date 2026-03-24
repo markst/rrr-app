@@ -1,4 +1,4 @@
-package app.ui
+package app.ui.utils
 
 fun Float.toHumanReadableFormat(): String {
     val totalSeconds = this.toInt()

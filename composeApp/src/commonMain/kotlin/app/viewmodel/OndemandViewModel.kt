@@ -11,10 +11,10 @@ import app.navigation.toDetailDestination
 import app.player.MediaPlayerItemItem
 import app.player.RadioPlayer
 import app.repository.OndemandRepository
-import app.ui.DurationState
-import app.ui.EpisodeItemState
-import app.ui.EpisodeItemType
-import app.ui.EpisodeModuleState
+import app.ui.episode.DurationState
+import app.ui.episode.EpisodeItemState
+import app.ui.episode.EpisodeItemType
+import app.ui.episode.EpisodeModuleState
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow

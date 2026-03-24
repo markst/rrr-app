@@ -6,8 +6,8 @@ import app.player.RadioPlayer
 import app.repository.OnAirRepositoryImpl
 import app.repository.OnAirRepository
 import app.repository.OndemandRepository
-import app.ui.PlayerViewModel
-import app.ui.PlayerViewStateImpl
+import app.ui.player.PlayerViewModel
+import app.ui.player.PlayerViewStateImpl
 import app.viewmodel.DetailViewModel
 import app.viewmodel.OnDemandNavigationImpl
 import app.viewmodel.OnDemandShowsStateImpl
