@@ -1,4 +1,4 @@
-package app.ui
+package app.ui.player
 
 import androidx.lifecycle.ViewModel
 import app.player.RadioPlayer

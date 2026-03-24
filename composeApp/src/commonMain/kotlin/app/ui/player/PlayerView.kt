@@ -1,9 +1,5 @@
-package app.ui
+package app.ui.player
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,9 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Slider
 import androidx.compose.material.Text
@@ -31,7 +23,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,25 +31,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.common.formatTime
-import app.player.RadioPlayer
-import app.ui.PlayerViewState
 import coil3.compose.AsyncImage
 import dev.markturnip.expandable.MinimizableHandler
 import dev.markturnip.radioplayer.PlaybackState
-import kotlinx.coroutines.flow.StateFlow
-import org.jetbrains.compose.resources.painterResource
-import rrr.composeapp.generated.resources.Res
-import rrr.composeapp.generated.resources.ic_pause
-import rrr.composeapp.generated.resources.ic_play
-import rrr.composeapp.generated.resources.tree_frog
-
-enum class PlayerButtonState {
-    PLAY, PAUSE, BUFFERING
-}
 
 @Composable
 fun PlayerView(
@@ -186,41 +164,6 @@ fun PlayerView(
 }
 
 @Composable
-fun MiniPlayer(
-    buttonState: PlayerButtonState,
-    progressPercentage: Float,
-    title: String,
-    artist: String,
-    onPlayPauseClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = modifier
-    ) {
-        PlayerButton(
-            state = buttonState,
-            progress = progressPercentage,
-            onClick = onPlayPauseClick,
-            size = 45.dp
-        )
-        Column(
-            verticalArrangement = Arrangement.spacedBy(-6.dp),
-            modifier = Modifier
-                .background(Color.Transparent)
-        ) {
-            Text(
-                title,
-                color = Color.Black,
-                fontWeight = FontWeight.Medium,
-                style = MaterialTheme.typography.subtitle1
-            )
-            Text(artist, color = Color.Black)
-        }
-    }
-}
-
-@Composable
 fun PlayerActions(
     buttonState: PlayerButtonState,
     progressPercentage: Float,
@@ -339,67 +282,6 @@ fun PlayerActions(
                         style = MaterialTheme.typography.caption
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun PlayerButton(
-    state: PlayerButtonState,
-    progress: Float = 0f,
-    onClick: () -> Unit,
-    size: androidx.compose.ui.unit.Dp = 45.dp
-) {
-    Box(
-        modifier = Modifier
-            .aspectRatio(ratio = 1.0f)
-            .size(size)
-            .clip(CircleShape)
-            .background(Color.White)
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        // Progress ring
-        val animatedProgress by animateFloatAsState(
-            targetValue = progress,
-            animationSpec = tween(durationMillis = 300, easing = LinearEasing)
-        )
-
-        CircularProgressIndicator(
-            progress = animatedProgress,
-            modifier = Modifier.size(size),
-            strokeWidth = 4.dp,
-            color = Color.Green,
-            backgroundColor = Color.Black
-        )
-
-        // Center content
-        when (state) {
-            PlayerButtonState.BUFFERING -> {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(size * 0.5f),
-                    strokeWidth = 2.dp,
-                    color = Color.Black
-                )
-            }
-
-            PlayerButtonState.PAUSE -> {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_pause),
-                    contentDescription = "Pause",
-                    tint = Color.Black,
-                    modifier = Modifier.size(size * 0.4f)
-                )
-            }
-
-            PlayerButtonState.PLAY -> {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_play),
-                    contentDescription = "Play",
-                    tint = Color.Black,
-                    modifier = Modifier.size(size * 0.4f)
-                )
             }
         }
     }
