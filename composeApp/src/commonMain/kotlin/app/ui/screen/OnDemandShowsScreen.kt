@@ -1,4 +1,4 @@
-package app.ui
+package app.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.common.LoadingState
 import app.theme.RRRRed
+import app.ui.episode.EpisodeModule
+import app.ui.episode.EpisodeModuleState
 import app.viewmodel.OnDemandShowsState
 
 @Composable
