@@ -39,5 +39,6 @@ dependencyResolutionManagement {
 }
 
 include(":composeApp")
+include(":shared")
 include(":modules:radioplayer:radioplayer")
 include(":modules:expandable-player:expandable")
